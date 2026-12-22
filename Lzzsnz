@@ -1620,6 +1620,81 @@ local function getMergedConfigForSkin(category, charName, skinFolder)
 	return skinData or baseCfg or {}, nil
 end
 
+local function isJasonM3OrM4(skinData)
+	if type(skinData) ~= "table" or not IO.IsJason(skinData) then return false end
+	local idLow = skinData.IdLower or tostring(skinData.Id or ""):lower()
+	local nameLow = skinData.NameLower or tostring(skinData.Name or ""):lower()
+	for _, tok in ipairs({ "milestone75", "milestone100", "milestone3", "milestone4", "milestone 3", "milestone 4", "milestone iii", "milestone iv" }) do
+		if idLow:find(tok, 1, true) or nameLow:find(tok, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local cachedDexterAudio = nil
+local function getDexterChaseAudio()
+	if cachedDexterAudio ~= nil then
+		return cachedDexterAudio or nil
+	end
+	local dexterSkin = nil
+	for _, entry in pairs(State.Index.Killers or {}) do
+		for _, s in ipairs(entry.Skins or {}) do
+			if (s.IdLower and s.IdLower:find("dexter", 1, true)) or (s.NameLower and s.NameLower:find("dexter", 1, true)) then
+				dexterSkin = s
+				break
+			end
+		end
+		if dexterSkin then break end
+	end
+	local merged = nil
+	if dexterSkin then
+		merged = getMergedConfigForSkin(dexterSkin.Category, dexterSkin.SourceCharName, dexterSkin.Folder)
+	else
+		local killersRoot = resolvePath(ReplicatedStorage, { "Assets", "Skins", "Killers" })
+		if killersRoot then
+			for _, cf in ipairs(killersRoot:GetChildren()) do
+				for _, sf in ipairs(cf:GetChildren()) do
+					if sf.Name:lower():find("dexter", 1, true) then
+						merged = getMergedConfigForSkin("Killers", cf.Name, sf)
+						break
+					end
+				end
+				if merged then break end
+			end
+		end
+	end
+	if type(merged) == "table" and type(merged.Sounds) == "table" and (merged.Sounds.TerrorRadiusThemes or merged.Sounds.ChaseTheme) then
+		cachedDexterAudio = {
+			TerrorRadiusThemes = merged.Sounds.TerrorRadiusThemes,
+			ChaseTheme = merged.Sounds.ChaseTheme,
+		}
+		return cachedDexterAudio
+	end
+	cachedDexterAudio = false
+	return nil
+end
+
+local function applyCustomChaseOverride(skinData, mergedCfg)
+	if type(mergedCfg) ~= "table" or not isJasonM3OrM4(skinData) then return mergedCfg end
+	local dex = getDexterChaseAudio()
+	if not dex then return mergedCfg end
+	local soundsCopy = {}
+	if type(mergedCfg.Sounds) == "table" then
+		for k, v in pairs(mergedCfg.Sounds) do
+			soundsCopy[k] = v
+		end
+	end
+	if dex.TerrorRadiusThemes ~= nil then
+		soundsCopy.TerrorRadiusThemes = IO.Copy(dex.TerrorRadiusThemes)
+	end
+	if dex.ChaseTheme ~= nil then
+		soundsCopy.ChaseTheme = IO.Copy(dex.ChaseTheme)
+	end
+	mergedCfg.Sounds = soundsCopy
+	return mergedCfg
+end
+
 local EMBEDDED_BAD_RIG_TOKENS = {
 	"camera", "letterbox", "outro", "victim", "misterbeast", "golem",
 	"zombie", "pizzadelivery", "dispenser", "sentry", "turret", "spikerig",
@@ -6470,6 +6545,7 @@ local function applySkinToCharacter(character, skinData)
 			newMergedCfg.Sounds.TerrorRadiusThemes = baseCfg.Sounds.TerrorRadiusThemes
 		end
 	end
+	newMergedCfg = applyCustomChaseOverride(skinData, newMergedCfg)
 
 	local animMap = buildReverseIdMap(
 		origMergedCfg and origMergedCfg.Animations,
@@ -8759,6 +8835,7 @@ local function setMenuOpen(open)
 		if P3D.Resume then P3D.Resume() end
 		tweenProp(MainFrame, 0.22, { Size = openSize, Position = openPos }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	else
+		if UIHooks and UIHooks.StopChasePreview then UIHooks.StopChasePreview() end
 		if P3D.Suspend then P3D.Suspend() end
 		if P3D.SetActive then P3D.SetActive(false) end
 		local tw = tweenProp(MainFrame, 0.16, { Size = closedSize, Position = closedPos }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -9322,6 +9399,371 @@ local function setupPreview3D()
 		Smoke = true, Sparkles = true, Camera = true,
 	}
 
+	local PREVIEW_VFX_MAX_EMITTERS = 10
+	local PREVIEW_VFX_MAX_PARTICLES = 48
+
+	local function evalNumSeq(seq, t)
+		if typeof(seq) ~= "NumberSequence" then return tonumber(seq) or 1 end
+		local kps = seq.Keypoints
+		if #kps == 0 then return 1 end
+		if t <= kps[1].Time then return kps[1].Value end
+		if t >= kps[#kps].Time then return kps[#kps].Value end
+		for i = 1, #kps - 1 do
+			local a, b = kps[i], kps[i + 1]
+			if t >= a.Time and t <= b.Time then
+				local span = b.Time - a.Time
+				local alpha = span > 0 and ((t - a.Time) / span) or 0
+				return a.Value + (b.Value - a.Value) * alpha
+			end
+		end
+		return kps[#kps].Value
+	end
+
+	local function evalColSeq(seq, t)
+		if typeof(seq) ~= "ColorSequence" then return typeof(seq) == "Color3" and seq or Color3.new(1, 1, 1) end
+		local kps = seq.Keypoints
+		if #kps == 0 then return Color3.new(1, 1, 1) end
+		if t <= kps[1].Time then return kps[1].Value end
+		if t >= kps[#kps].Time then return kps[#kps].Value end
+		for i = 1, #kps - 1 do
+			local a, b = kps[i], kps[i + 1]
+			if t >= a.Time and t <= b.Time then
+				local span = b.Time - a.Time
+				local alpha = span > 0 and ((t - a.Time) / span) or 0
+				return a.Value:Lerp(b.Value, alpha)
+			end
+		end
+		return kps[#kps].Value
+	end
+
+	local function randRange(r, defMin, defMax)
+		if typeof(r) == "NumberRange" then
+			return r.Min + math.random() * (r.Max - r.Min)
+		end
+		return defMin + math.random() * ((defMax or defMin) - defMin)
+	end
+
+	local function dirFromNormalId(cf, normalId)
+		if normalId == Enum.NormalId.Top then return cf.UpVector
+		elseif normalId == Enum.NormalId.Bottom then return -cf.UpVector
+		elseif normalId == Enum.NormalId.Front then return cf.LookVector
+		elseif normalId == Enum.NormalId.Back then return -cf.LookVector
+		elseif normalId == Enum.NormalId.Right then return cf.RightVector
+		elseif normalId == Enum.NormalId.Left then return -cf.RightVector
+		end
+		return cf.UpVector
+	end
+
+	local function extractPreviewVFX(clone)
+		local emitters, beams = {}, {}
+		for _, d in ipairs(clone:GetDescendants()) do
+			local cn = d.ClassName
+			local par = d.Parent
+			if not par or (not par:IsA("BasePart") and not par:IsA("Attachment")) then
+				continue
+			end
+			if cn == "ParticleEmitter" then
+				if d.Enabled and d.Rate > 0 and #emitters < PREVIEW_VFX_MAX_EMITTERS then
+					table.insert(emitters, {
+						Host = par,
+						IsAttachment = par:IsA("Attachment"),
+						Texture = (d.Texture ~= "" and d.Texture) or "rbxasset://textures/particles/sparkles_main.dds",
+						Color = d.Color,
+						Size = d.Size,
+						Transparency = d.Transparency,
+						Rate = math.min(d.Rate, 14),
+						Lifetime = d.Lifetime,
+						Speed = d.Speed,
+						Rotation = d.Rotation,
+						RotSpeed = d.RotSpeed,
+						Spread = d.SpreadAngle,
+						Accel = d.Acceleration,
+						Drag = d.Drag,
+						Locked = d.LockedToPart,
+						Dir = d.EmissionDirection,
+						Accum = 1,
+					})
+				end
+			elseif cn == "Fire" then
+				if d.Enabled and #emitters < PREVIEW_VFX_MAX_EMITTERS then
+					table.insert(emitters, {
+						Host = par,
+						IsAttachment = par:IsA("Attachment"),
+						Texture = "rbxasset://textures/particles/fire_main.dds",
+						Color = ColorSequence.new(d.Color, d.SecondaryColor),
+						Size = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, math.clamp(d.Size * 0.14, 0.25, 1.4)),
+							NumberSequenceKeypoint.new(1, 0.05),
+						}),
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 0.15),
+							NumberSequenceKeypoint.new(0.7, 0.35),
+							NumberSequenceKeypoint.new(1, 1),
+						}),
+						Rate = 10,
+						Lifetime = NumberRange.new(0.45, 0.85),
+						Speed = NumberRange.new(1.5, 3.2),
+						Rotation = NumberRange.new(-30, 30),
+						RotSpeed = NumberRange.new(-40, 40),
+						Spread = Vector2.new(18, 18),
+						Accel = Vector3.new(0, 2.5, 0),
+						Drag = 1,
+						Locked = false,
+						Dir = Enum.NormalId.Top,
+						Accum = 1,
+					})
+				end
+			elseif cn == "Smoke" then
+				if d.Enabled and #emitters < PREVIEW_VFX_MAX_EMITTERS then
+					table.insert(emitters, {
+						Host = par,
+						IsAttachment = par:IsA("Attachment"),
+						Texture = "rbxasset://textures/particles/smoke_main.dds",
+						Color = ColorSequence.new(d.Color),
+						Size = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, math.clamp(d.Size * 0.2, 0.35, 1.6)),
+							NumberSequenceKeypoint.new(1, math.clamp(d.Size * 0.45, 0.7, 2.4)),
+						}),
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, math.clamp(1 - d.Opacity, 0.25, 0.85)),
+							NumberSequenceKeypoint.new(1, 1),
+						}),
+						Rate = 6,
+						Lifetime = NumberRange.new(0.9, 1.5),
+						Speed = NumberRange.new(0.8, 1.8),
+						Rotation = NumberRange.new(-180, 180),
+						RotSpeed = NumberRange.new(-25, 25),
+						Spread = Vector2.new(25, 25),
+						Accel = Vector3.new(0, 0.8, 0),
+						Drag = 1.5,
+						Locked = false,
+						Dir = Enum.NormalId.Top,
+						Accum = 1,
+					})
+				end
+			elseif cn == "Sparkles" then
+				if d.Enabled and #emitters < PREVIEW_VFX_MAX_EMITTERS then
+					table.insert(emitters, {
+						Host = par,
+						IsAttachment = par:IsA("Attachment"),
+						Texture = "rbxasset://textures/particles/sparkles_main.dds",
+						Color = ColorSequence.new(d.SparkleColor),
+						Size = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 0.05),
+							NumberSequenceKeypoint.new(0.4, 0.45),
+							NumberSequenceKeypoint.new(1, 0.02),
+						}),
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 0),
+							NumberSequenceKeypoint.new(0.75, 0.15),
+							NumberSequenceKeypoint.new(1, 1),
+						}),
+						Rate = 9,
+						Lifetime = NumberRange.new(0.5, 0.9),
+						Speed = NumberRange.new(0.5, 1.6),
+						Rotation = NumberRange.new(-180, 180),
+						RotSpeed = NumberRange.new(-90, 90),
+						Spread = Vector2.new(180, 180),
+						Accel = Vector3.zero,
+						Drag = 2,
+						Locked = false,
+						Dir = Enum.NormalId.Top,
+						Accum = 1,
+					})
+				end
+			elseif cn == "Beam" then
+				if d.Enabled and d.Attachment0 and d.Attachment1 and d.Attachment0:IsDescendantOf(clone) and d.Attachment1:IsDescendantOf(clone) then
+					table.insert(beams, {
+						A0 = d.Attachment0,
+						A1 = d.Attachment1,
+						Color = evalColSeq(d.Color, 0.5),
+						Trans = math.clamp(evalNumSeq(d.Transparency, 0.5), 0.05, 0.92),
+						Width = math.clamp((d.Width0 + d.Width1) * 0.25, 0.06, 0.8),
+						Neon = d.LightEmission > 0.25,
+					})
+				end
+			end
+		end
+		return { Emitters = emitters, Beams = beams }
+	end
+
+	local PreviewVFX = {
+		Folder = nil,
+		Emitters = {},
+		Beams = {},
+		Particles = {},
+		Pool = {},
+	}
+
+	function PreviewVFX.Clear()
+		table.clear(PreviewVFX.Emitters)
+		table.clear(PreviewVFX.Beams)
+		table.clear(PreviewVFX.Particles)
+		table.clear(PreviewVFX.Pool)
+		if PreviewVFX.Folder then
+			pcall(function() PreviewVFX.Folder:Destroy() end)
+			PreviewVFX.Folder = nil
+		end
+	end
+
+	local function acquireQuad()
+		local n = #PreviewVFX.Pool
+		if n > 0 then
+			local item = PreviewVFX.Pool[n]
+			PreviewVFX.Pool[n] = nil
+			return item
+		end
+		local part = Instance.new("Part")
+		part.Name = "VFXQuad"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Transparency = 1
+		part.Size = Vector3.new(0.5, 0.5, 0.02)
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Front
+		decal.Parent = part
+		part.Parent = PreviewVFX.Folder
+		return { Part = part, Decal = decal }
+	end
+
+	local function releaseQuad(item)
+		item.Decal.Transparency = 1
+		item.Part.CFrame = CFrame.new(0, -500, 0)
+		table.insert(PreviewVFX.Pool, item)
+	end
+
+	function PreviewVFX.Start(vfxData)
+		PreviewVFX.Clear()
+		if not vfxData or (#vfxData.Emitters == 0 and #vfxData.Beams == 0) then return end
+		local folder = Instance.new("Folder")
+		folder.Name = "__PreviewVFX"
+		folder.Parent = PreviewWorld
+		PreviewVFX.Folder = folder
+		PreviewVFX.Emitters = vfxData.Emitters
+
+		for _, b in ipairs(vfxData.Beams) do
+			local bp = Instance.new("Part")
+			bp.Name = "VFXBeam"
+			bp.Shape = Enum.PartType.Cylinder
+			bp.Anchored = true
+			bp.CanCollide = false
+			bp.CanQuery = false
+			bp.CanTouch = false
+			bp.CastShadow = false
+			bp.Material = b.Neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			bp.Color = b.Color
+			bp.Transparency = b.Trans
+			bp.Parent = folder
+			table.insert(PreviewVFX.Beams, { Desc = b, Part = bp })
+		end
+	end
+
+	function PreviewVFX.Step(dt)
+		if not PreviewVFX.Folder or not PreviewVFX.Folder.Parent then return end
+		dt = math.min(dt, 0.05)
+		local camPos = PreviewCam.CFrame.Position
+
+		for _, entry in ipairs(PreviewVFX.Beams) do
+			local a0, a1 = entry.Desc.A0, entry.Desc.A1
+			if a0 and a0.Parent and a1 and a1.Parent then
+				local p0, p1 = a0.WorldPosition, a1.WorldPosition
+				local delta = p1 - p0
+				local len = delta.Magnitude
+				if len > 0.02 then
+					local mid = (p0 + p1) * 0.5
+					local w = entry.Desc.Width
+					entry.Part.Size = Vector3.new(len, w, w)
+					entry.Part.CFrame = CFrame.lookAt(mid, p1) * CFrame.Angles(0, math.rad(90), 0)
+				end
+			end
+		end
+
+		for _, em in ipairs(PreviewVFX.Emitters) do
+			local host = em.Host
+			if host and host.Parent then
+				em.Accum += dt * em.Rate
+				local toSpawn = math.floor(em.Accum)
+				if toSpawn > 0 then
+					em.Accum -= toSpawn
+					toSpawn = math.min(toSpawn, 2)
+					for _ = 1, toSpawn do
+						if #PreviewVFX.Particles >= PREVIEW_VFX_MAX_PARTICLES then break end
+						local hostCF = em.IsAttachment and host.WorldCFrame or host.CFrame
+						local spawnPos = hostCF.Position
+						if not em.IsAttachment then
+							local sz = host.Size
+							spawnPos = (hostCF * CFrame.new(
+								(math.random() - 0.5) * sz.X * 0.85,
+								(math.random() - 0.5) * sz.Y * 0.85,
+								(math.random() - 0.5) * sz.Z * 0.85
+							)).Position
+						end
+						local baseDir = dirFromNormalId(hostCF, em.Dir)
+						if baseDir.Magnitude < 0.001 then baseDir = Vector3.yAxis end
+						local refUp = math.abs(baseDir.Y) > 0.99 and Vector3.xAxis or Vector3.yAxis
+						local sx = math.rad((math.random() * 2 - 1) * (em.Spread and em.Spread.X or 0))
+						local sy = math.rad((math.random() * 2 - 1) * (em.Spread and em.Spread.Y or 0))
+						local spreadDir = (CFrame.lookAt(Vector3.zero, baseDir, refUp) * CFrame.Angles(sx, sy, 0)).LookVector
+						local spd = math.clamp(randRange(em.Speed, 0.5, 2), -12, 12)
+						local life = math.clamp(randRange(em.Lifetime, 0.4, 1.2), 0.15, 3.0)
+						local quad = acquireQuad()
+						quad.Decal.Texture = em.Texture
+						table.insert(PreviewVFX.Particles, {
+							Em = em,
+							Quad = quad,
+							Pos = spawnPos,
+							LocalOff = em.Locked and hostCF:PointToObjectSpace(spawnPos) or Vector3.zero,
+							Vel = spreadDir * spd,
+							Age = 0,
+							Life = life,
+							Rot = math.rad(randRange(em.Rotation, -180, 180)),
+							RotSpd = math.rad(randRange(em.RotSpeed, 0, 0)),
+						})
+					end
+				end
+			end
+		end
+
+		for i = #PreviewVFX.Particles, 1, -1 do
+			local p = PreviewVFX.Particles[i]
+			p.Age += dt
+			if p.Age >= p.Life then
+				releaseQuad(p.Quad)
+				PreviewVFX.Particles[i] = PreviewVFX.Particles[#PreviewVFX.Particles]
+				PreviewVFX.Particles[#PreviewVFX.Particles] = nil
+			else
+				local em = p.Em
+				local t = p.Age / p.Life
+				if em.Locked and em.Host and em.Host.Parent then
+					local hostCF = em.IsAttachment and em.Host.WorldCFrame or em.Host.CFrame
+					p.LocalOff += p.Vel * dt
+					p.Pos = hostCF:PointToWorldSpace(p.LocalOff)
+				else
+					p.Vel += em.Accel * dt
+					if em.Drag > 0 then
+						p.Vel *= math.exp(-em.Drag * dt)
+					end
+					p.Pos += p.Vel * dt
+				end
+				p.Rot += p.RotSpd * dt
+				local sz = math.clamp(evalNumSeq(em.Size, t) * 2, 0.08, 5.5)
+				local tr = math.clamp(evalNumSeq(em.Transparency, t), 0, 1)
+				local col = evalColSeq(em.Color, t)
+				p.Quad.Part.Size = Vector3.new(sz, sz, 0.05)
+				local toCam = camPos - p.Pos
+				if toCam.Magnitude > 0.05 then
+					local camUp = math.abs(toCam.Unit.Y) > 0.99 and Vector3.xAxis or Vector3.yAxis
+					p.Quad.Part.CFrame = CFrame.lookAt(p.Pos, camPos, camUp) * CFrame.Angles(0, 0, p.Rot)
+				end
+				p.Quad.Decal.Color3 = col
+				p.Quad.Decal.Transparency = tr
+			end
+		end
+	end
+
 	local BOUND_IGNORE_TOKENS = {
 		"hitbox", "hurtbox", "collision", "bounding", "camerarig", "camera",
 	}
@@ -9517,6 +9959,7 @@ local function setupPreview3D()
 			return nil
 		end
 		local connected = collectConnectedParts(root, clone)
+		local vfxData = extractPreviewVFX(clone)
 
 		for _, d in ipairs(clone:GetDescendants()) do
 			if PREVIEW_STRIP_CLASSES[d.ClassName] then
@@ -9535,7 +9978,7 @@ local function setupPreview3D()
 		end
 		clone.PrimaryPart = root
 		clone.WorldPivot = CFrame.new()
-		return clone, mergedCfg, isFallback == true, root, connected
+		return clone, mergedCfg, isFallback == true, root, connected, vfxData
 	end
 
 	local function applyPreviewCamera()
@@ -9616,6 +10059,7 @@ local function setupPreview3D()
 			PreviewRingGradient.Rotation = (os.clock() * 420) % 360
 		end
 		if not previewModel then return end
+		pcall(PreviewVFX.Step, dt)
 		if previewAutoSpin and not isDragging and (os.clock() - previewLastInteract) > 1.2 then
 			targetYaw += dt * 0.7
 		end
@@ -9640,6 +10084,7 @@ local function setupPreview3D()
 	function P3D.Suspend()
 		previewRequestId += 1
 		stopPreviewIdle()
+		PreviewVFX.Clear()
 		PreviewWorld:ClearAllChildren()
 		previewModel = nil
 		previewFrameDims = nil
@@ -9666,6 +10111,7 @@ local function setupPreview3D()
 		local myReq = previewRequestId
 
 		stopPreviewIdle()
+		PreviewVFX.Clear()
 		PreviewWorld:ClearAllChildren()
 		previewModel = nil
 		previewFrameDims = nil
@@ -9698,12 +10144,12 @@ local function setupPreview3D()
 
 			local okRun = pcall(function()
 				local okPrep, prepRes = callWithTimeout(function()
-					local c, mc, fb, rt, cn = preparePreviewClone(skinData, forceRetry == true)
-					return { c, mc, fb, rt, cn }
+					local c, mc, fb, rt, cn, vf = preparePreviewClone(skinData, forceRetry == true)
+					return { c, mc, fb, rt, cn, vf }
 				end, CONFIG.PreviewTimeout + 1.5)
-				local clone, mergedCfg, isFallback, root, connected
+				local clone, mergedCfg, isFallback, root, connected, vfxData
 				if okPrep and type(prepRes) == "table" then
-					clone, mergedCfg, isFallback, root, connected = prepRes[1], prepRes[2], prepRes[3], prepRes[4], prepRes[5]
+					clone, mergedCfg, isFallback, root, connected, vfxData = prepRes[1], prepRes[2], prepRes[3], prepRes[4], prepRes[5], prepRes[6]
 				end
 				if stale() then
 					if clone then clone:Destroy() end
@@ -9779,6 +10225,7 @@ local function setupPreview3D()
 				ring.Parent = PreviewWorld
 
 				previewModel = clone
+				pcall(PreviewVFX.Start, vfxData)
 				previewYaw, previewPitch, previewZoom = previewFrontYaw + 0.5, 0.08, 1.15
 				targetYaw, targetPitch, targetZoom = previewFrontYaw, 0.08, 1
 				previewLastInteract = os.clock()
@@ -9813,6 +10260,155 @@ local function setupPreview3D()
 
 end
 setupPreview3D()
+
+local ChasePreview = {
+	Sound = nil,
+	Playing = false,
+	CurrentId = nil,
+}
+
+local function extractChaseFromTR(tr)
+	if type(tr) ~= "table" then return nil, nil end
+	local bestDist, bestId, bestVol = math.huge, nil, nil
+	for k, v in pairs(tr) do
+		local id = type(v) == "table" and normalizeAssetId(v.ID or v.SoundId) or normalizeAssetId(v)
+		local vol = (type(v) == "table" and type(v.Volume) == "number") and v.Volume or nil
+		if id then
+			if type(v) == "table" and v.Chase == true then
+				return id, vol
+			end
+			local dist = tonumber(k)
+			if dist and dist < bestDist then
+				bestDist, bestId, bestVol = dist, id, vol
+			elseif not bestId then
+				bestId, bestVol = id, vol
+			end
+		end
+	end
+	return bestId, bestVol
+end
+
+local function resolveChaseThemeForSkin(skinData)
+	if not skinData then return nil, nil end
+	if skinData._ChaseResolved then
+		return skinData._ChaseId, skinData._ChaseVol
+	end
+	local id, vol = nil, nil
+	local function tryCfg(cfg)
+		if type(cfg) ~= "table" then return end
+		local snds = cfg.Sounds
+		if type(snds) ~= "table" then return end
+		if snds.TerrorRadiusThemes then
+			id, vol = extractChaseFromTR(snds.TerrorRadiusThemes)
+		end
+		if not id and snds.ChaseTheme then
+			local ct = snds.ChaseTheme
+			id = type(ct) == "table" and normalizeAssetId(ct.ID or ct.SoundId) or normalizeAssetId(ct)
+			vol = (type(ct) == "table" and type(ct.Volume) == "number") and ct.Volume or nil
+		end
+	end
+	if isJasonM3OrM4(skinData) then
+		local dex = getDexterChaseAudio()
+		if dex then
+			tryCfg({ Sounds = dex })
+		end
+	end
+	if not id then
+		tryCfg(skinData.Config)
+	end
+	if not id then
+		local merged = getMergedConfigForSkin(skinData.Category, skinData.SourceCharName, skinData.Folder)
+		tryCfg(merged)
+	end
+	if not id then
+		local baseCfg = safeRequire({ "Assets", skinData.Category, skinData.SourceCharName, "Config" })
+		tryCfg(baseCfg)
+	end
+	skinData._ChaseResolved = true
+	skinData._ChaseId = id
+	skinData._ChaseVol = vol
+	return id, vol
+end
+
+local BtnChaseTheme = create("TextButton", {
+	Name = "BtnChaseTheme",
+	Size = UDim2.fromOffset(92, 22),
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -8, 1, -8),
+	BackgroundColor3 = THEME.BgCard,
+	Font = Enum.Font.GothamBold,
+	Text = "▶ CHASE",
+	TextColor3 = THEME.TextMain,
+	TextSize = 10,
+	AutoButtonColor = false,
+	Visible = false,
+	ZIndex = 12,
+}, PreviewBox)
+addCorner(BtnChaseTheme, 11)
+local BtnChaseThemeStroke = addStroke(BtnChaseTheme, THEME.Border, 1)
+
+local function updateChaseButtonVisual()
+	if not BtnChaseTheme then return end
+	if ChasePreview.Playing then
+		BtnChaseTheme.Text = "■ STOP"
+		BtnChaseTheme.BackgroundColor3 = THEME.Accent
+		BtnChaseTheme.TextColor3 = THEME.TextDark
+		BtnChaseThemeStroke.Color = THEME.AccentHover
+	else
+		BtnChaseTheme.Text = "▶ CHASE"
+		BtnChaseTheme.BackgroundColor3 = THEME.BgCard
+		BtnChaseTheme.TextColor3 = THEME.TextMain
+		BtnChaseThemeStroke.Color = THEME.Border
+	end
+end
+
+local function stopChasePreview()
+	ChasePreview.Playing = false
+	ChasePreview.CurrentId = nil
+	if ChasePreview.Sound then
+		pcall(function() ChasePreview.Sound:Stop() end)
+	end
+	updateChaseButtonVisual()
+end
+
+local function playChasePreview(skinData)
+	local id, vol = resolveChaseThemeForSkin(skinData)
+	if not id then
+		stopChasePreview()
+		return false
+	end
+	if not ChasePreview.Sound or not ChasePreview.Sound.Parent then
+		local s = Instance.new("Sound")
+		s.Name = "__SkinChangerChasePreview"
+		s.Looped = true
+		s.Parent = SoundService
+		ChasePreview.Sound = s
+	end
+	ChasePreview.Playing = true
+	ChasePreview.CurrentId = id
+	pcall(function()
+		ChasePreview.Sound:Stop()
+		ChasePreview.Sound.SoundId = id
+		ChasePreview.Sound.Volume = math.clamp(vol or 0.7, 0.15, 1.5)
+		ChasePreview.Sound:Play()
+	end)
+	updateChaseButtonVisual()
+	return true
+end
+
+BtnChaseTheme.MouseButton1Click:Connect(function()
+	pulseButton(BtnChaseTheme)
+	if ChasePreview.Playing then
+		stopChasePreview()
+		if UIHooks and UIHooks.SetStatus then UIHooks.SetStatus("Chase theme stopped") end
+	elseif State.SelectedSkin then
+		if playChasePreview(State.SelectedSkin) then
+			if UIHooks and UIHooks.SetStatus then UIHooks.SetStatus("Playing chase theme") end
+		else
+			if UIHooks and UIHooks.SetStatus then UIHooks.SetStatus("No chase theme found") end
+		end
+	end
+end)
 
 local InfoBox = create("Frame", {
 	Size = UDim2.new(1, -12, 0.20, 0),
@@ -9936,11 +10532,15 @@ local function updateActionButtons()
 end
 
 local function selectSkin(skinData)
+	stopChasePreview()
 	State.SelectedSkin = skinData
 	LblSkinName.Text = skinData.Name
 	LblQuote.Text = skinData.Quote or ""
 	Fav.UpdateButton()
 	if GameInv and GameInv.SyncFavorite then GameInv.SyncFavorite(skin, nowFav) end
+	local okChase, chaseId = pcall(resolveChaseThemeForSkin, skinData)
+	BtnChaseTheme.Visible = (okChase and chaseId ~= nil)
+	updateChaseButtonVisual()
 	render3DPreview(skinData)
 	updateActionButtons()
 end
@@ -10957,6 +11557,7 @@ local function applyCurrentThemeToUI()
 
 	BtnFav.BackgroundColor3 = THEME.BgCard
 	Fav.UpdateButton()
+	updateChaseButtonVisual()
 
 	if P3D.ApplyTheme then P3D.ApplyTheme() end
 
@@ -11170,6 +11771,7 @@ end
 UIHooks.UpdateActionButtons = updateActionButtons
 UIHooks.UpdateFavTab = Fav.UpdateTabLabel
 UIHooks.UpdateFavButton = Fav.UpdateButton
+UIHooks.StopChasePreview = stopChasePreview
 BtnApply.MouseButton1Click:Connect(function()
 	pulseButton(BtnApply)
 	if not State.SelectedSkin then return end
