@@ -30,29 +30,257 @@ local CONFIG = {
 	FavoritesFile = "Skin Changer/favorites.json",
 	EquippedFile = "Skin Changer/equipped.json",
 	SettingsFile = "Skin Changer/settings.json",
+	CustomThemesFile = "Skin Changer/custom_themes.json",
 	LegacyFavoritesFile = "ForsakenSkinChanger_Favorites.json",
 	ConfigGuardDuration = 30,
 	ConfigGuardInterval = 0.4,
 	ConfigGuardMaxPatches = 8,
 }
 
-local THEME = {
-	BgMain      = Color3.fromRGB(11, 11, 15),
-	BgPanel     = Color3.fromRGB(17, 16, 21),
-	BgCard      = Color3.fromRGB(24, 20, 26),
-	BgCardHover = Color3.fromRGB(36, 22, 28),
-	BgInput     = Color3.fromRGB(13, 12, 17),
-	Border      = Color3.fromRGB(64, 22, 30),
-	BorderSoft  = Color3.fromRGB(44, 18, 24),
-	Accent      = Color3.fromRGB(220, 38, 48),
-	AccentHover = Color3.fromRGB(244, 63, 74),
-	AccentDark  = Color3.fromRGB(56, 14, 22),
-	TextMain    = Color3.fromRGB(245, 240, 242),
-	TextMuted   = Color3.fromRGB(165, 148, 154),
-	TextDark    = Color3.fromRGB(255, 255, 255),
-	Gold        = Color3.fromRGB(255, 204, 64),
-	Success     = Color3.fromRGB(94, 214, 140),
+local THEME_ORDER = {
+	"Crimson", "Void", "Toxic", "Cyber", "Amber",
+	"Sakura", "Ocean", "BloodMoon", "Midnight", "Mono",
 }
+
+local THEMES = {
+	Crimson = {
+		BgMain      = Color3.fromRGB(11, 11, 15),
+		BgPanel     = Color3.fromRGB(17, 16, 21),
+		BgCard      = Color3.fromRGB(24, 20, 26),
+		BgCardHover = Color3.fromRGB(36, 22, 28),
+		BgInput     = Color3.fromRGB(13, 12, 17),
+		Border      = Color3.fromRGB(64, 22, 30),
+		BorderSoft  = Color3.fromRGB(44, 18, 24),
+		Accent      = Color3.fromRGB(220, 38, 48),
+		AccentHover = Color3.fromRGB(244, 63, 74),
+		AccentDark  = Color3.fromRGB(56, 14, 22),
+		TextMain    = Color3.fromRGB(245, 240, 242),
+		TextMuted   = Color3.fromRGB(165, 148, 154),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 204, 64),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(34, 18, 24),
+	},
+	Void = {
+		BgMain      = Color3.fromRGB(10, 9, 16),
+		BgPanel     = Color3.fromRGB(16, 14, 25),
+		BgCard      = Color3.fromRGB(23, 19, 36),
+		BgCardHover = Color3.fromRGB(34, 26, 54),
+		BgInput     = Color3.fromRGB(12, 11, 20),
+		Border      = Color3.fromRGB(68, 42, 112),
+		BorderSoft  = Color3.fromRGB(45, 28, 74),
+		Accent      = Color3.fromRGB(147, 51, 234),
+		AccentHover = Color3.fromRGB(176, 98, 255),
+		AccentDark  = Color3.fromRGB(42, 18, 70),
+		TextMain    = Color3.fromRGB(244, 240, 252),
+		TextMuted   = Color3.fromRGB(158, 146, 184),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 208, 72),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(28, 18, 46),
+	},
+	Toxic = {
+		BgMain      = Color3.fromRGB(9, 13, 11),
+		BgPanel     = Color3.fromRGB(14, 20, 17),
+		BgCard      = Color3.fromRGB(19, 28, 23),
+		BgCardHover = Color3.fromRGB(25, 42, 32),
+		BgInput     = Color3.fromRGB(11, 16, 13),
+		Border      = Color3.fromRGB(28, 78, 48),
+		BorderSoft  = Color3.fromRGB(20, 52, 33),
+		Accent      = Color3.fromRGB(34, 197, 94),
+		AccentHover = Color3.fromRGB(74, 222, 128),
+		AccentDark  = Color3.fromRGB(14, 48, 28),
+		TextMain    = Color3.fromRGB(238, 248, 242),
+		TextMuted   = Color3.fromRGB(142, 170, 152),
+		TextDark    = Color3.fromRGB(10, 24, 14),
+		Gold        = Color3.fromRGB(255, 212, 74),
+		Success     = Color3.fromRGB(74, 222, 128),
+		PreviewTop  = Color3.fromRGB(16, 36, 24),
+	},
+	Cyber = {
+		BgMain      = Color3.fromRGB(8, 12, 18),
+		BgPanel     = Color3.fromRGB(13, 19, 28),
+		BgCard      = Color3.fromRGB(18, 27, 40),
+		BgCardHover = Color3.fromRGB(24, 38, 56),
+		BgInput     = Color3.fromRGB(10, 15, 22),
+		Border      = Color3.fromRGB(24, 78, 108),
+		BorderSoft  = Color3.fromRGB(18, 52, 74),
+		Accent      = Color3.fromRGB(6, 182, 212),
+		AccentHover = Color3.fromRGB(34, 211, 238),
+		AccentDark  = Color3.fromRGB(12, 46, 62),
+		TextMain    = Color3.fromRGB(236, 247, 252),
+		TextMuted   = Color3.fromRGB(138, 168, 186),
+		TextDark    = Color3.fromRGB(8, 22, 30),
+		Gold        = Color3.fromRGB(255, 208, 74),
+		Success     = Color3.fromRGB(82, 224, 156),
+		PreviewTop  = Color3.fromRGB(14, 34, 48),
+	},
+	Amber = {
+		BgMain      = Color3.fromRGB(14, 11, 9),
+		BgPanel     = Color3.fromRGB(21, 17, 13),
+		BgCard      = Color3.fromRGB(30, 24, 18),
+		BgCardHover = Color3.fromRGB(44, 34, 22),
+		BgInput     = Color3.fromRGB(16, 13, 10),
+		Border      = Color3.fromRGB(88, 58, 22),
+		BorderSoft  = Color3.fromRGB(58, 39, 16),
+		Accent      = Color3.fromRGB(245, 158, 11),
+		AccentHover = Color3.fromRGB(251, 191, 36),
+		AccentDark  = Color3.fromRGB(62, 38, 10),
+		TextMain    = Color3.fromRGB(250, 245, 236),
+		TextMuted   = Color3.fromRGB(178, 160, 136),
+		TextDark    = Color3.fromRGB(24, 16, 6),
+		Gold        = Color3.fromRGB(255, 214, 72),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(40, 28, 14),
+	},
+	Sakura = {
+		BgMain      = Color3.fromRGB(15, 10, 14),
+		BgPanel     = Color3.fromRGB(22, 15, 21),
+		BgCard      = Color3.fromRGB(32, 21, 30),
+		BgCardHover = Color3.fromRGB(46, 28, 42),
+		BgInput     = Color3.fromRGB(18, 12, 17),
+		Border      = Color3.fromRGB(92, 38, 68),
+		BorderSoft  = Color3.fromRGB(60, 26, 46),
+		Accent      = Color3.fromRGB(236, 72, 153),
+		AccentHover = Color3.fromRGB(244, 114, 182),
+		AccentDark  = Color3.fromRGB(66, 18, 44),
+		TextMain    = Color3.fromRGB(252, 240, 247),
+		TextMuted   = Color3.fromRGB(182, 148, 168),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 208, 80),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(42, 20, 34),
+	},
+	Ocean = {
+		BgMain      = Color3.fromRGB(9, 13, 21),
+		BgPanel     = Color3.fromRGB(14, 20, 32),
+		BgCard      = Color3.fromRGB(20, 28, 46),
+		BgCardHover = Color3.fromRGB(28, 40, 64),
+		BgInput     = Color3.fromRGB(11, 16, 26),
+		Border      = Color3.fromRGB(34, 64, 112),
+		BorderSoft  = Color3.fromRGB(24, 44, 78),
+		Accent      = Color3.fromRGB(59, 130, 246),
+		AccentHover = Color3.fromRGB(96, 165, 250),
+		AccentDark  = Color3.fromRGB(18, 38, 76),
+		TextMain    = Color3.fromRGB(238, 244, 254),
+		TextMuted   = Color3.fromRGB(144, 162, 192),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 204, 64),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(16, 28, 52),
+	},
+	BloodMoon = {
+		BgMain      = Color3.fromRGB(7, 5, 7),
+		BgPanel     = Color3.fromRGB(13, 9, 11),
+		BgCard      = Color3.fromRGB(21, 12, 15),
+		BgCardHover = Color3.fromRGB(34, 15, 19),
+		BgInput     = Color3.fromRGB(10, 7, 9),
+		Border      = Color3.fromRGB(82, 16, 22),
+		BorderSoft  = Color3.fromRGB(50, 12, 16),
+		Accent      = Color3.fromRGB(185, 20, 32),
+		AccentHover = Color3.fromRGB(228, 40, 52),
+		AccentDark  = Color3.fromRGB(46, 8, 12),
+		TextMain    = Color3.fromRGB(245, 232, 234),
+		TextMuted   = Color3.fromRGB(158, 128, 132),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 196, 56),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(34, 10, 14),
+	},
+	Midnight = {
+		BgMain      = Color3.fromRGB(11, 12, 20),
+		BgPanel     = Color3.fromRGB(17, 19, 30),
+		BgCard      = Color3.fromRGB(24, 27, 42),
+		BgCardHover = Color3.fromRGB(34, 38, 58),
+		BgInput     = Color3.fromRGB(13, 15, 24),
+		Border      = Color3.fromRGB(54, 60, 104),
+		BorderSoft  = Color3.fromRGB(36, 40, 70),
+		Accent      = Color3.fromRGB(99, 102, 241),
+		AccentHover = Color3.fromRGB(129, 140, 248),
+		AccentDark  = Color3.fromRGB(30, 32, 74),
+		TextMain    = Color3.fromRGB(240, 242, 254),
+		TextMuted   = Color3.fromRGB(148, 154, 186),
+		TextDark    = Color3.fromRGB(255, 255, 255),
+		Gold        = Color3.fromRGB(255, 204, 64),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(22, 25, 48),
+	},
+	Mono = {
+		BgMain      = Color3.fromRGB(11, 11, 12),
+		BgPanel     = Color3.fromRGB(18, 18, 20),
+		BgCard      = Color3.fromRGB(26, 26, 29),
+		BgCardHover = Color3.fromRGB(38, 38, 42),
+		BgInput     = Color3.fromRGB(14, 14, 16),
+		Border      = Color3.fromRGB(68, 68, 74),
+		BorderSoft  = Color3.fromRGB(46, 46, 52),
+		Accent      = Color3.fromRGB(228, 228, 234),
+		AccentHover = Color3.fromRGB(255, 255, 255),
+		AccentDark  = Color3.fromRGB(42, 42, 48),
+		TextMain    = Color3.fromRGB(246, 246, 248),
+		TextMuted   = Color3.fromRGB(160, 160, 168),
+		TextDark    = Color3.fromRGB(14, 14, 16),
+		Gold        = Color3.fromRGB(255, 208, 74),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = Color3.fromRGB(32, 32, 36),
+	},
+}
+
+local THEME = {}
+local function applyThemeColors(themeName)
+	local palette = THEMES[themeName] or THEMES.Crimson
+	for k, v in pairs(palette) do
+		THEME[k] = v
+	end
+	return THEMES[themeName] and themeName or "Crimson"
+end
+applyThemeColors("Crimson")
+
+local CUSTOM_THEMES = {}
+
+local function colorToRgbTable(c)
+	return {
+		math.clamp(math.floor(c.R * 255 + 0.5), 0, 255),
+		math.clamp(math.floor(c.G * 255 + 0.5), 0, 255),
+		math.clamp(math.floor(c.B * 255 + 0.5), 0, 255),
+	}
+end
+
+local function rgbTableToColor(t, fallback)
+	if type(t) ~= "table" then return fallback end
+	local r, g, b = tonumber(t[1]), tonumber(t[2]), tonumber(t[3])
+	if not r or not g or not b then return fallback end
+	return Color3.fromRGB(math.clamp(r, 0, 255), math.clamp(g, 0, 255), math.clamp(b, 0, 255))
+end
+
+local function buildCustomPalette(raw)
+	local bgMain = raw.BgMain or Color3.fromRGB(11, 11, 15)
+	local bgPanel = raw.BgPanel or bgMain:Lerp(Color3.new(1, 1, 1), 0.04)
+	local bgCard = raw.BgCard or bgPanel:Lerp(Color3.new(1, 1, 1), 0.05)
+	local border = raw.Border or Color3.fromRGB(64, 22, 30)
+	local accent = raw.Accent or Color3.fromRGB(220, 38, 48)
+	local textMain = raw.TextMain or Color3.fromRGB(245, 240, 242)
+	local textMuted = raw.TextMuted or textMain:Lerp(bgMain, 0.42)
+	local lum = 0.299 * accent.R + 0.587 * accent.G + 0.114 * accent.B
+	local textDark = (lum > 0.62) and Color3.fromRGB(12, 14, 18) or Color3.fromRGB(255, 255, 255)
+	return {
+		BgMain      = bgMain,
+		BgPanel     = bgPanel,
+		BgCard      = bgCard,
+		BgCardHover = raw.BgCardHover or bgCard:Lerp(accent, 0.16),
+		BgInput     = raw.BgInput or bgMain:Lerp(bgPanel, 0.35),
+		Border      = border,
+		BorderSoft  = raw.BorderSoft or border:Lerp(bgPanel, 0.42),
+		Accent      = accent,
+		AccentHover = raw.AccentHover or accent:Lerp(Color3.new(1, 1, 1), 0.22),
+		AccentDark  = raw.AccentDark or bgMain:Lerp(accent, 0.24),
+		TextMain    = textMain,
+		TextMuted   = textMuted,
+		TextDark    = textDark,
+		Gold        = Color3.fromRGB(255, 204, 64),
+		Success     = Color3.fromRGB(94, 214, 140),
+		PreviewTop  = raw.PreviewTop or bgPanel:Lerp(accent, 0.18),
+	}
+end
 
 local CHARACTER_ALIASES = {
 	slasher = "slasher",
@@ -143,7 +371,8 @@ local function addStrokeHover(btn, hoverColor, isActive)
 	btn.MouseEnter:Connect(function()
 		if isActive and isActive() then return end
 		rest = st.Color
-		tweenProp(st, 0.12, { Color = hoverColor })
+		local targetCol = type(hoverColor) == "string" and (THEME[hoverColor] or THEME.AccentHover) or hoverColor
+		tweenProp(st, 0.12, { Color = targetCol })
 	end)
 	btn.MouseLeave:Connect(function()
 		if isActive and isActive() then return end
@@ -180,6 +409,7 @@ local ChaseThemesMod = safeRequire({ "Systems", "Character", "Game", "ChaseTheme
 
 local State = {
 	ActiveTab = "Killers",
+	ThemeName = "Crimson",
 	SelectedChar = nil,
 	SelectedSkin = nil,
 	SearchText = "",
@@ -292,7 +522,11 @@ function Fav.SaveEquipped()
 end
 
 function Fav.SaveSettings()
-	Fav.WriteJson(CONFIG.SettingsFile, { Tab = State.ActiveTab, Char = State.SelectedChar })
+	Fav.WriteJson(CONFIG.SettingsFile, {
+		Tab = State.ActiveTab,
+		Char = State.SelectedChar,
+		Theme = State.ThemeName,
+	})
 end
 
 function Fav.RestoreEquipped()
@@ -338,8 +572,63 @@ function Fav.Rebuild()
 	return count
 end
 
+function Fav.SaveCustomThemes()
+	local payload = {}
+	for _, name in ipairs(THEME_ORDER) do
+		if CUSTOM_THEMES[name] and THEMES[name] then
+			local p = THEMES[name]
+			table.insert(payload, {
+				Name = name,
+				BgMain = colorToRgbTable(p.BgMain),
+				BgPanel = colorToRgbTable(p.BgPanel),
+				BgCard = colorToRgbTable(p.BgCard),
+				Border = colorToRgbTable(p.Border),
+				Accent = colorToRgbTable(p.Accent),
+				TextMain = colorToRgbTable(p.TextMain),
+				TextMuted = colorToRgbTable(p.TextMuted),
+			})
+		end
+	end
+	Fav.WriteJson(CONFIG.CustomThemesFile, payload)
+end
+
+function Fav.LoadCustomThemes()
+	local list = Fav.ReadJson(CONFIG.CustomThemesFile)
+	if not list then return end
+	for _, item in ipairs(list) do
+		if type(item) == "table" and type(item.Name) == "string" and item.Name ~= "" then
+			local name = item.Name:sub(1, 20)
+			local pal = buildCustomPalette({
+				BgMain = rgbTableToColor(item.BgMain, nil),
+				BgPanel = rgbTableToColor(item.BgPanel, nil),
+				BgCard = rgbTableToColor(item.BgCard, nil),
+				Border = rgbTableToColor(item.Border, nil),
+				Accent = rgbTableToColor(item.Accent, nil),
+				TextMain = rgbTableToColor(item.TextMain, nil),
+				TextMuted = rgbTableToColor(item.TextMuted, nil),
+			})
+			THEMES[name] = pal
+			CUSTOM_THEMES[name] = true
+			local exists = false
+			for _, existing in ipairs(THEME_ORDER) do
+				if existing == name then exists = true break end
+			end
+			if not exists then
+				table.insert(THEME_ORDER, name)
+			end
+		end
+	end
+end
+
 Fav.Prepare()
 Fav.Load()
+Fav.LoadCustomThemes()
+do
+	local initSettings = Fav.ReadJson(CONFIG.SettingsFile)
+	if initSettings and type(initSettings.Theme) == "string" and THEMES[initSettings.Theme] then
+		State.ThemeName = applyThemeColors(initSettings.Theme)
+	end
+end
 
 local function canonicalCharName(name)
 	if type(name) ~= "string" then return "" end
@@ -8312,9 +8601,9 @@ local ToggleBtn = create("TextButton", {
 	ZIndex = 20,
 }, ScreenGui)
 addCorner(ToggleBtn, 7)
-addStroke(ToggleBtn, THEME.Accent, 1.4)
+local ToggleStroke = addStroke(ToggleBtn, THEME.Accent, 1.4)
 addGradient(ToggleBtn, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
-addStrokeHover(ToggleBtn, THEME.TextMain)
+addStrokeHover(ToggleBtn, "TextMain")
 
 local openSize = IsMobile and UDim2.new(0.97, 0, 1, -66) or UDim2.fromScale(0.78, 0.80)
 local openPos = IsMobile and UDim2.new(0.015, 0, 0, 56) or UDim2.fromScale(0.11, 0.10)
@@ -8333,7 +8622,7 @@ local MainFrame = create("Frame", {
 addCorner(MainFrame, 12)
 addGradient(MainFrame, Color3.fromRGB(255, 255, 255), Color3.fromRGB(176, 170, 178))
 local MainStroke = addStroke(MainFrame, Color3.new(1, 1, 1), 1.6)
-create("UIGradient", {
+local MainStrokeGrad = create("UIGradient", {
 	Rotation = 35,
 	Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, THEME.AccentHover),
@@ -8349,7 +8638,7 @@ local TopGlowLine = create("Frame", {
 	BorderSizePixel = 0,
 	ZIndex = 10,
 }, MainFrame)
-create("UIGradient", {
+local TopGlowGrad = create("UIGradient", {
 	Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, THEME.AccentDark),
 		ColorSequenceKeypoint.new(0.5, THEME.AccentHover),
@@ -8496,24 +8785,30 @@ local TopBar = create("Frame", {
 	BorderSizePixel = 0,
 }, MainFrame)
 addCorner(TopBar, 12)
-create("Frame", {
+local TopBarCover = create("Frame", {
 	Size = UDim2.new(1, 0, 0, 14),
 	Position = UDim2.new(0, 0, 1, -14),
 	BackgroundColor3 = THEME.BgPanel,
 	BorderSizePixel = 0,
 }, TopBar)
 
-create("Frame", {
+local TopBarDivider = create("Frame", {
 	Size = UDim2.new(1, 0, 0, 1),
 	Position = UDim2.new(0, 0, 1, -1),
 	BackgroundColor3 = THEME.Border,
 	BorderSizePixel = 0,
 }, TopBar)
 
-local TopLeft = create("Frame", {
-	Size = UDim2.new(1, -50, 1, 0),
+local TopLeft = create("ScrollingFrame", {
+	Size = UDim2.new(1, -106, 1, 0),
 	Position = UDim2.fromOffset(10, 0),
 	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 0,
+	CanvasSize = UDim2.new(0, 0, 0, 0),
+	AutomaticCanvasSize = Enum.AutomaticSize.X,
+	ScrollingDirection = Enum.ScrollingDirection.X,
+	ClipsDescendants = true,
 }, TopBar)
 create("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
@@ -8543,7 +8838,7 @@ local function makeTopBtn(text, w, active, order, tabName, iconName)
 	addCorner(btn, 13)
 	addStroke(btn, active and THEME.AccentHover or THEME.BorderSoft, 1)
 	addGradient(btn, Color3.new(1, 1, 1), Color3.fromRGB(176, 176, 176))
-	addStrokeHover(btn, THEME.Accent, function() return State.ActiveTab == tabName end)
+	addStrokeHover(btn, "Accent", function() return State.ActiveTab == tabName end)
 
 	create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -8602,6 +8897,24 @@ local TabKillers = makeTopBtn("KILLERS (0)", 118, true, 2, "Killers", "skull")
 local TabSurvivors = makeTopBtn("SURVIVORS (0)", 132, false, 3, "Survivors", "user")
 local TabFav = makeTopBtn("★ FAVS (0)", 102, false, 4, "Favorites", "star")
 
+local VersionBadge = create("Frame", {
+	Name = "VersionBadge",
+	Size = UDim2.fromOffset(52, 22),
+	Position = UDim2.new(1, -94, 0.5, -11),
+	BackgroundColor3 = THEME.BgCard,
+	BorderSizePixel = 0,
+}, TopBar)
+addCorner(VersionBadge, 6)
+local VersionBadgeStroke = addStroke(VersionBadge, THEME.Border, 1)
+local VersionBadgeLbl = create("TextLabel", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "v1.0.3",
+	TextColor3 = THEME.AccentHover,
+	TextSize = 10,
+}, VersionBadge)
+
 local BtnClose = create("TextButton", {
 	Size = UDim2.fromOffset(28, 26),
 	Position = UDim2.new(1, -36, 0.5, -13),
@@ -8613,8 +8926,8 @@ local BtnClose = create("TextButton", {
 	AutoButtonColor = false,
 }, TopBar)
 addCorner(BtnClose, 6)
-addStroke(BtnClose, THEME.Accent, 1)
-addStrokeHover(BtnClose, THEME.TextMain)
+local BtnCloseStroke = addStroke(BtnClose, THEME.Accent, 1)
+addStrokeHover(BtnClose, "TextMain")
 BtnClose.MouseButton1Click:Connect(function() setMenuOpen(false) end)
 
 local CharBar = create("ScrollingFrame", {
@@ -8735,12 +9048,12 @@ local PreviewBox = create("Frame", {
 addCorner(PreviewBox, 7)
 addStroke(PreviewBox, THEME.Border, 1)
 
-create("UIGradient", {
+local PreviewBgGrad = create("UIGradient", {
 	Rotation = 90,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 18, 24)),
-		ColorSequenceKeypoint.new(0.65, Color3.fromRGB(16, 13, 18)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 9, 13)),
+		ColorSequenceKeypoint.new(0, THEME.PreviewTop or Color3.fromRGB(34, 18, 24)),
+		ColorSequenceKeypoint.new(0.65, THEME.BgPanel),
+		ColorSequenceKeypoint.new(1, THEME.BgMain),
 	}),
 }, PreviewBox)
 
@@ -9481,6 +9794,21 @@ local function setupPreview3D()
 		end)
 	end
 
+	function P3D.ApplyTheme()
+		Lbl3DState.TextColor3 = THEME.TextMuted
+		PreviewRingGradient.Color = ColorSequence.new(THEME.AccentHover, THEME.AccentHover)
+		PreviewMsg.TextColor3 = (previewStatus == "error") and THEME.AccentHover or THEME.TextMuted
+		RetryBtn.BackgroundColor3 = THEME.AccentDark
+		RetryBtn.TextColor3 = THEME.AccentHover
+		local rSt = RetryBtn:FindFirstChildOfClass("UIStroke")
+		if rSt then rSt.Color = THEME.Accent end
+		refreshPoseButtons()
+		local floorRing = PreviewWorld:FindFirstChild("FloorRing")
+		if floorRing and floorRing:IsA("BasePart") then
+			floorRing.Color = THEME.Accent
+		end
+	end
+
 	setPreviewStatus("idle", "Select a skin")
 
 end
@@ -9544,9 +9872,9 @@ local BtnApply = create("TextButton", {
 	AutoButtonColor = false,
 }, ActionRow)
 addCorner(BtnApply, 17)
-addStroke(BtnApply, THEME.AccentHover, 1)
+local BtnApplyStroke = addStroke(BtnApply, THEME.AccentHover, 1)
 addGradient(BtnApply, Color3.new(1, 1, 1), Color3.fromRGB(176, 176, 176))
-addStrokeHover(BtnApply, Color3.fromRGB(255, 150, 156))
+addStrokeHover(BtnApply, "TextMain")
 
 local BtnReset = create("TextButton", {
 	Size = UDim2.new(0.28, -3, 1, 0),
@@ -9559,9 +9887,9 @@ local BtnReset = create("TextButton", {
 	AutoButtonColor = false,
 }, ActionRow)
 addCorner(BtnReset, 17)
-addStroke(BtnReset, THEME.Accent, 1)
+local BtnResetStroke = addStroke(BtnReset, THEME.Accent, 1)
 addGradient(BtnReset, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
-addStrokeHover(BtnReset, THEME.AccentHover)
+addStrokeHover(BtnReset, "AccentHover")
 
 local BtnFav = create("TextButton", {
 	Size = UDim2.new(0.22, -6, 1, 0),
@@ -9794,7 +10122,7 @@ local function refreshCharBar()
 		addCorner(btn, 6)
 		local stroke = addStroke(btn, isSel and THEME.AccentHover or THEME.BorderSoft, isSel and 1.6 or 1)
 		addGradient(btn, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
-		addStrokeHover(btn, THEME.Accent, function() return State.SelectedChar == name end)
+		addStrokeHover(btn, "Accent", function() return State.SelectedChar == name end)
 
 		create("ImageLabel", {
 			Size = UDim2.fromOffset(28, 26),
@@ -9900,7 +10228,8 @@ TabKillers.MouseButton1Click:Connect(function() setTab("Killers") end)
 TabSurvivors.MouseButton1Click:Connect(function() setTab("Survivors") end)
 TabFav.MouseButton1Click:Connect(function() setTab("Favorites") end)
 
-makeTopBtn("RANDOM", 88, false, 5, "Random", "shuffle").MouseButton1Click:Connect(function()
+local BtnRandom = makeTopBtn("RANDOM", 88, false, 5, "Random", "shuffle")
+BtnRandom.MouseButton1Click:Connect(function()
 	local bucket = State.Index[State.ActiveTab]
 	local charData = State.SelectedChar and bucket and bucket[State.SelectedChar]
 	if not charData or #charData.Skins == 0 then return end
@@ -9917,6 +10246,902 @@ makeTopBtn("RANDOM", 88, false, 5, "Random", "shuffle").MouseButton1Click:Connec
 			end)
 		end)
 	end
+end)
+
+local BtnTheme = makeTopBtn("THEMES", 88, false, 6, "Themes", "palette")
+
+local ThemeModalOverlay = create("TextButton", {
+	Name = "ThemeModalOverlay",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.45,
+	Text = "",
+	AutoButtonColor = false,
+	Visible = false,
+	ZIndex = 35,
+}, MainFrame)
+
+local ThemeModalCard = create("Frame", {
+	Name = "ThemeModalCard",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = IsMobile and UDim2.new(0.92, 0, 0.86, 0) or UDim2.fromOffset(420, 360),
+	BackgroundColor3 = THEME.BgMain,
+	BorderSizePixel = 0,
+	Active = true,
+	ClipsDescendants = true,
+	ZIndex = 36,
+}, ThemeModalOverlay)
+addCorner(ThemeModalCard, 10)
+local ThemeModalStroke = addStroke(ThemeModalCard, THEME.Accent, 1.4)
+local ThemeModalScale = create("UIScale", { Scale = 0.92 }, ThemeModalCard)
+
+local ThemeModalHeader = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 34),
+	BackgroundColor3 = THEME.BgPanel,
+	BorderSizePixel = 0,
+	ZIndex = 37,
+}, ThemeModalCard)
+local ThemeModalTitle = create("TextLabel", {
+	Size = UDim2.new(1, -46, 1, 0),
+	Position = UDim2.fromOffset(12, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "THEMES",
+	TextColor3 = THEME.TextMain,
+	TextSize = 12,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 38,
+}, ThemeModalHeader)
+local ThemeModalDiv = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 1),
+	Position = UDim2.new(0, 0, 1, -1),
+	BackgroundColor3 = THEME.Border,
+	BorderSizePixel = 0,
+	ZIndex = 38,
+}, ThemeModalHeader)
+local BtnThemeClose = create("TextButton", {
+	Size = UDim2.fromOffset(24, 24),
+	Position = UDim2.new(1, -30, 0.5, -12),
+	BackgroundColor3 = THEME.AccentDark,
+	Font = Enum.Font.GothamBold,
+	Text = "X",
+	TextColor3 = THEME.AccentHover,
+	TextSize = 11,
+	AutoButtonColor = false,
+	ZIndex = 38,
+}, ThemeModalHeader)
+addCorner(BtnThemeClose, 6)
+local BtnThemeCloseStroke = addStroke(BtnThemeClose, THEME.Accent, 1)
+
+local ThemeScroll = create("ScrollingFrame", {
+	Size = UDim2.new(1, -16, 1, -42),
+	Position = UDim2.fromOffset(8, 38),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 3,
+	ScrollBarImageColor3 = THEME.Accent,
+	CanvasSize = UDim2.new(0, 0, 0, 0),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ZIndex = 37,
+}, ThemeModalCard)
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 3),
+	PaddingBottom = UDim.new(0, 8),
+	PaddingLeft = UDim.new(0, 2),
+	PaddingRight = UDim.new(0, 2),
+}, ThemeScroll)
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Vertical,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 8),
+}, ThemeScroll)
+
+local CreatorToggleBtn = create("TextButton", {
+	Size = UDim2.new(1, 0, 0, 30),
+	BackgroundColor3 = THEME.BgCard,
+	Text = "",
+	AutoButtonColor = false,
+	LayoutOrder = 1,
+	ZIndex = 38,
+}, ThemeScroll)
+addCorner(CreatorToggleBtn, 7)
+local CreatorToggleStroke = addStroke(CreatorToggleBtn, THEME.Accent, 1)
+local CreatorToggleLbl = create("TextLabel", {
+	Size = UDim2.new(1, -34, 1, 0),
+	Position = UDim2.fromOffset(10, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "+ CREATE CUSTOM THEME",
+	TextColor3 = THEME.AccentHover,
+	TextSize = 11,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 39,
+}, CreatorToggleBtn)
+local CreatorArrowLbl = create("TextLabel", {
+	Size = UDim2.fromOffset(20, 30),
+	Position = UDim2.new(1, -24, 0, 0),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "▸",
+	TextColor3 = THEME.TextMuted,
+	TextSize = 12,
+	ZIndex = 39,
+}, CreatorToggleBtn)
+
+local CreatorBody = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 250),
+	BackgroundColor3 = THEME.BgPanel,
+	BorderSizePixel = 0,
+	Visible = false,
+	LayoutOrder = 2,
+	ZIndex = 38,
+}, ThemeScroll)
+addCorner(CreatorBody, 8)
+local CreatorBodyStroke = addStroke(CreatorBody, THEME.Border, 1)
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 8),
+	PaddingBottom = UDim.new(0, 8),
+	PaddingLeft = UDim.new(0, 8),
+	PaddingRight = UDim.new(0, 8),
+}, CreatorBody)
+
+local CreatorNameBox = create("TextBox", {
+	Size = UDim2.new(1, 0, 0, 28),
+	Position = UDim2.fromOffset(0, 0),
+	BackgroundColor3 = THEME.BgInput,
+	Font = Enum.Font.GothamSemibold,
+	PlaceholderText = "Theme name...",
+	PlaceholderColor3 = THEME.TextMuted,
+	Text = "",
+	TextColor3 = THEME.TextMain,
+	TextSize = 11,
+	ClearTextOnFocus = false,
+	ZIndex = 39,
+}, CreatorBody)
+addCorner(CreatorNameBox, 6)
+local CreatorNameStroke = addStroke(CreatorNameBox, THEME.BorderSoft, 1)
+create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, CreatorNameBox)
+
+local CUSTOM_SLOTS = {
+	{ Key = "Accent",    Label = "Accent" },
+	{ Key = "BgMain",    Label = "Main Bg" },
+	{ Key = "BgPanel",   Label = "Panel" },
+	{ Key = "BgCard",    Label = "Card" },
+	{ Key = "Border",    Label = "Border" },
+	{ Key = "TextMain",  Label = "Text" },
+	{ Key = "TextMuted", Label = "Muted" },
+}
+
+local SlotBar = create("ScrollingFrame", {
+	Size = UDim2.new(1, 0, 0, 26),
+	Position = UDim2.fromOffset(0, 34),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 0,
+	CanvasSize = UDim2.new(0, 0, 0, 0),
+	AutomaticCanvasSize = Enum.AutomaticSize.X,
+	ScrollingDirection = Enum.ScrollingDirection.X,
+	ZIndex = 39,
+}, CreatorBody)
+create("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	Padding = UDim.new(0, 4),
+}, SlotBar)
+
+local draftColors = {}
+local selectedSlot = "Accent"
+local curH, curS, curV = 0, 1, 1
+local slotBtnRefs = {}
+
+local function resetDraftFromCurrent()
+	for _, slot in ipairs(CUSTOM_SLOTS) do
+		draftColors[slot.Key] = THEME[slot.Key] or Color3.fromRGB(220, 38, 48)
+	end
+end
+resetDraftFromCurrent()
+
+local PickerRow = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 128),
+	Position = UDim2.fromOffset(0, 66),
+	BackgroundTransparency = 1,
+	ZIndex = 39,
+}, CreatorBody)
+
+local SVBox = create("TextButton", {
+	Size = UDim2.new(1, -118, 1, 0),
+	Position = UDim2.fromOffset(0, 0),
+	BackgroundColor3 = Color3.fromHSV(0, 1, 1),
+	Text = "",
+	AutoButtonColor = false,
+	ClipsDescendants = true,
+	ZIndex = 40,
+}, PickerRow)
+addCorner(SVBox, 6)
+local SVBoxStroke = addStroke(SVBox, THEME.Border, 1)
+
+local SVWhite = create("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BorderSizePixel = 0,
+	ZIndex = 41,
+}, SVBox)
+create("UIGradient", {
+	Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 1, 1)),
+	Transparency = NumberSequence.new(0, 1),
+	Rotation = 0,
+}, SVWhite)
+
+local SVBlack = create("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BorderSizePixel = 0,
+	ZIndex = 42,
+}, SVBox)
+create("UIGradient", {
+	Color = ColorSequence.new(Color3.new(0, 0, 0), Color3.new(0, 0, 0)),
+	Transparency = NumberSequence.new(1, 0),
+	Rotation = 90,
+}, SVBlack)
+
+local SVCursor = create("Frame", {
+	Size = UDim2.fromOffset(12, 12),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(1, 0),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BorderSizePixel = 0,
+	ZIndex = 43,
+}, SVBox)
+addCorner(SVCursor, 6)
+addStroke(SVCursor, Color3.new(0, 0, 0), 1.5)
+
+local HueBar = create("TextButton", {
+	Size = UDim2.new(0, 22, 1, 0),
+	Position = UDim2.new(1, -110, 0, 0),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	Text = "",
+	AutoButtonColor = false,
+	ClipsDescendants = true,
+	ZIndex = 40,
+}, PickerRow)
+addCorner(HueBar, 6)
+local HueBarStroke = addStroke(HueBar, THEME.Border, 1)
+create("UIGradient", {
+	Rotation = 90,
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
+		ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 255, 0)),
+		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
+		ColorSequenceKeypoint.new(0.50, Color3.fromRGB(0, 255, 255)),
+		ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 0, 255)),
+		ColorSequenceKeypoint.new(0.83, Color3.fromRGB(255, 0, 255)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 0)),
+	}),
+}, HueBar)
+
+local HueCursor = create("Frame", {
+	Size = UDim2.new(1, 2, 0, 4),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BorderSizePixel = 0,
+	ZIndex = 43,
+}, HueBar)
+addStroke(HueCursor, Color3.new(0, 0, 0), 1)
+
+local PreviewColBox = create("Frame", {
+	Size = UDim2.new(0, 80, 1, 0),
+	Position = UDim2.new(1, -80, 0, 0),
+	BackgroundColor3 = THEME.BgInput,
+	BorderSizePixel = 0,
+	ZIndex = 40,
+}, PickerRow)
+addCorner(PreviewColBox, 6)
+local PreviewColStroke = addStroke(PreviewColBox, THEME.BorderSoft, 1)
+
+local SwatchPreview = create("Frame", {
+	Size = UDim2.new(1, -12, 0, 56),
+	Position = UDim2.fromOffset(6, 6),
+	BackgroundColor3 = THEME.Accent,
+	BorderSizePixel = 0,
+	ZIndex = 41,
+}, PreviewColBox)
+addCorner(SwatchPreview, 5)
+addStroke(SwatchPreview, Color3.new(1, 1, 1), 1)
+
+local SlotNameLbl = create("TextLabel", {
+	Size = UDim2.new(1, -8, 0, 16),
+	Position = UDim2.fromOffset(4, 68),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	Text = "Accent",
+	TextColor3 = THEME.TextMain,
+	TextSize = 10,
+	ZIndex = 41,
+}, PreviewColBox)
+
+local RgbLbl = create("TextLabel", {
+	Size = UDim2.new(1, -8, 0, 34),
+	Position = UDim2.fromOffset(4, 86),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Code,
+	Text = "220, 38, 48",
+	TextColor3 = THEME.TextMuted,
+	TextSize = 9,
+	TextWrapped = true,
+	ZIndex = 41,
+}, PreviewColBox)
+
+local CreatorBtnRow = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 28),
+	Position = UDim2.fromOffset(0, 202),
+	BackgroundTransparency = 1,
+	ZIndex = 39,
+}, CreatorBody)
+
+local BtnPreviewCustom = create("TextButton", {
+	Size = UDim2.new(0.42, -3, 1, 0),
+	Position = UDim2.fromOffset(0, 0),
+	BackgroundColor3 = THEME.BgCard,
+	Font = Enum.Font.GothamBold,
+	Text = "PREVIEW",
+	TextColor3 = THEME.TextMain,
+	TextSize = 10,
+	AutoButtonColor = false,
+	ZIndex = 40,
+}, CreatorBtnRow)
+addCorner(BtnPreviewCustom, 6)
+local BtnPreviewCustomStroke = addStroke(BtnPreviewCustom, THEME.Border, 1)
+
+local BtnSaveCustom = create("TextButton", {
+	Size = UDim2.new(0.58, -3, 1, 0),
+	Position = UDim2.new(0.42, 3, 0, 0),
+	BackgroundColor3 = THEME.Accent,
+	Font = Enum.Font.GothamBold,
+	Text = "SAVE THEME",
+	TextColor3 = THEME.TextDark,
+	TextSize = 11,
+	AutoButtonColor = false,
+	ZIndex = 40,
+}, CreatorBtnRow)
+addCorner(BtnSaveCustom, 6)
+local BtnSaveCustomStroke = addStroke(BtnSaveCustom, THEME.AccentHover, 1)
+
+local function updatePickerVisuals()
+	local c = Color3.fromHSV(curH, curS, curV)
+	draftColors[selectedSlot] = c
+	SVBox.BackgroundColor3 = Color3.fromHSV(curH, 1, 1)
+	SVCursor.Position = UDim2.fromScale(curS, 1 - curV)
+	HueCursor.Position = UDim2.fromScale(0.5, curH)
+	SwatchPreview.BackgroundColor3 = c
+	RgbLbl.Text = string.format("%d, %d, %d", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+	local sRef = slotBtnRefs[selectedSlot]
+	if sRef and sRef.Dot then
+		sRef.Dot.BackgroundColor3 = c
+	end
+end
+
+local function selectColorSlot(slotKey)
+	selectedSlot = slotKey
+	local c = draftColors[slotKey] or THEME[slotKey] or Color3.fromRGB(220, 38, 48)
+	curH, curS, curV = Color3.toHSV(c)
+	for _, slot in ipairs(CUSTOM_SLOTS) do
+		local ref = slotBtnRefs[slot.Key]
+		if ref then
+			local act = (slot.Key == slotKey)
+			ref.Btn.BackgroundColor3 = act and THEME.AccentDark or THEME.BgCard
+			ref.Stroke.Color = act and THEME.AccentHover or THEME.BorderSoft
+			ref.Lbl.TextColor3 = act and THEME.TextMain or THEME.TextMuted
+			if act then SlotNameLbl.Text = slot.Label end
+		end
+	end
+	updatePickerVisuals()
+end
+
+for idx, slot in ipairs(CUSTOM_SLOTS) do
+	local sb = create("TextButton", {
+		Size = UDim2.fromOffset(74, 24),
+		BackgroundColor3 = THEME.BgCard,
+		Text = "",
+		AutoButtonColor = false,
+		LayoutOrder = idx,
+		ZIndex = 40,
+	}, SlotBar)
+	addCorner(sb, 5)
+	local sSt = addStroke(sb, THEME.BorderSoft, 1)
+	local sDot = create("Frame", {
+		Size = UDim2.fromOffset(10, 10),
+		Position = UDim2.new(0, 6, 0.5, -5),
+		BackgroundColor3 = draftColors[slot.Key],
+		BorderSizePixel = 0,
+		ZIndex = 41,
+	}, sb)
+	addCorner(sDot, 5)
+	local sLbl = create("TextLabel", {
+		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.fromOffset(19, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		Text = slot.Label,
+		TextColor3 = THEME.TextMuted,
+		TextSize = 9,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 41,
+	}, sb)
+	slotBtnRefs[slot.Key] = { Btn = sb, Stroke = sSt, Dot = sDot, Lbl = sLbl }
+	sb.MouseButton1Click:Connect(function()
+		selectColorSlot(slot.Key)
+	end)
+end
+
+local draggingSV, draggingHue = false, false
+local lockedScrollPos = nil
+
+local function lockThemeScroll(lock)
+	if lock then
+		lockedScrollPos = ThemeScroll.CanvasPosition
+		ThemeScroll.ScrollingEnabled = false
+	else
+		lockedScrollPos = nil
+		ThemeScroll.ScrollingEnabled = true
+	end
+end
+
+ThemeScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+	if (draggingSV or draggingHue) and lockedScrollPos then
+		if ThemeScroll.CanvasPosition ~= lockedScrollPos then
+			ThemeScroll.CanvasPosition = lockedScrollPos
+		end
+	end
+end)
+
+local function updateSVFromPos(pos)
+	local absPos = SVBox.AbsolutePosition
+	local absSize = SVBox.AbsoluteSize
+	if absSize.X <= 0 or absSize.Y <= 0 then return end
+	curS = math.clamp((pos.X - absPos.X) / absSize.X, 0, 1)
+	curV = 1 - math.clamp((pos.Y - absPos.Y) / absSize.Y, 0, 1)
+	updatePickerVisuals()
+end
+
+local function updateHueFromPos(pos)
+	local absPos = HueBar.AbsolutePosition
+	local absSize = HueBar.AbsoluteSize
+	if absSize.Y <= 0 then return end
+	curH = math.clamp((pos.Y - absPos.Y) / absSize.Y, 0, 0.999)
+	updatePickerVisuals()
+end
+
+SVBox.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingSV = true
+		lockThemeScroll(true)
+		updateSVFromPos(input.Position)
+	end
+end)
+HueBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		draggingHue = true
+		lockThemeScroll(true)
+		updateHueFromPos(input.Position)
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		if draggingSV then updateSVFromPos(input.Position) end
+		if draggingHue then updateHueFromPos(input.Position) end
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if draggingSV or draggingHue then
+			draggingSV = false
+			draggingHue = false
+			lockThemeScroll(false)
+		end
+	end
+end)
+
+local creatorOpen = false
+local function setCreatorOpen(open)
+	creatorOpen = open
+	CreatorBody.Visible = open
+	CreatorArrowLbl.Text = open and "▾" or "▸"
+	if open then
+		resetDraftFromCurrent()
+		for _, slot in ipairs(CUSTOM_SLOTS) do
+			if slotBtnRefs[slot.Key] then
+				slotBtnRefs[slot.Key].Dot.BackgroundColor3 = draftColors[slot.Key]
+			end
+		end
+		selectColorSlot(selectedSlot)
+	end
+end
+
+CreatorToggleBtn.MouseButton1Click:Connect(function()
+	pulseButton(CreatorToggleBtn)
+	setCreatorOpen(not creatorOpen)
+end)
+
+local ThemeGrid = create("Frame", {
+	Size = UDim2.new(1, 0, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1,
+	LayoutOrder = 3,
+	ZIndex = 37,
+}, ThemeScroll)
+create("UIGridLayout", {
+	CellSize = UDim2.new(0.49, -3, 0, 46),
+	CellPadding = UDim2.fromOffset(6, 6),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, ThemeGrid)
+
+local themeCardRefs = {}
+local themeModalOpen = false
+
+local function setThemeModalOpen(open)
+	if themeModalOpen == open then return end
+	themeModalOpen = open
+	if open then
+		ThemeModalScale.Scale = 0.92
+		ThemeModalOverlay.Visible = true
+		tweenProp(ThemeModalScale, 0.18, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	else
+		local tw = tweenProp(ThemeModalScale, 0.12, { Scale = 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		tw.Completed:Once(function()
+			if not themeModalOpen then
+				ThemeModalOverlay.Visible = false
+			end
+		end)
+	end
+end
+
+local function refreshThemeModalVisuals()
+	ThemeModalCard.BackgroundColor3 = THEME.BgMain
+	ThemeModalStroke.Color = THEME.Accent
+	ThemeModalHeader.BackgroundColor3 = THEME.BgPanel
+	ThemeModalTitle.TextColor3 = THEME.TextMain
+	ThemeModalDiv.BackgroundColor3 = THEME.Border
+	BtnThemeClose.BackgroundColor3 = THEME.AccentDark
+	BtnThemeClose.TextColor3 = THEME.AccentHover
+	BtnThemeCloseStroke.Color = THEME.Accent
+	ThemeScroll.ScrollBarImageColor3 = THEME.Accent
+
+	CreatorToggleBtn.BackgroundColor3 = THEME.BgCard
+	CreatorToggleStroke.Color = THEME.Accent
+	CreatorToggleLbl.TextColor3 = THEME.AccentHover
+	CreatorArrowLbl.TextColor3 = THEME.TextMuted
+	CreatorBody.BackgroundColor3 = THEME.BgPanel
+	CreatorBodyStroke.Color = THEME.Border
+	CreatorNameBox.BackgroundColor3 = THEME.BgInput
+	CreatorNameBox.PlaceholderColor3 = THEME.TextMuted
+	CreatorNameBox.TextColor3 = THEME.TextMain
+	CreatorNameStroke.Color = THEME.BorderSoft
+	SVBoxStroke.Color = THEME.Border
+	HueBarStroke.Color = THEME.Border
+	PreviewColBox.BackgroundColor3 = THEME.BgInput
+	PreviewColStroke.Color = THEME.BorderSoft
+	SlotNameLbl.TextColor3 = THEME.TextMain
+	RgbLbl.TextColor3 = THEME.TextMuted
+	BtnPreviewCustom.BackgroundColor3 = THEME.BgCard
+	BtnPreviewCustom.TextColor3 = THEME.TextMain
+	BtnPreviewCustomStroke.Color = THEME.Border
+	BtnSaveCustom.BackgroundColor3 = THEME.Accent
+	BtnSaveCustom.TextColor3 = THEME.TextDark
+	BtnSaveCustomStroke.Color = THEME.AccentHover
+
+	for _, slot in ipairs(CUSTOM_SLOTS) do
+		local ref = slotBtnRefs[slot.Key]
+		if ref then
+			local act = (slot.Key == selectedSlot)
+			ref.Btn.BackgroundColor3 = act and THEME.AccentDark or THEME.BgCard
+			ref.Stroke.Color = act and THEME.AccentHover or THEME.BorderSoft
+			ref.Lbl.TextColor3 = act and THEME.TextMain or THEME.TextMuted
+		end
+	end
+
+	for name, ref in pairs(themeCardRefs) do
+		local isCur = (State.ThemeName == name)
+		local pal = THEMES[name]
+		if pal then
+			ref.Btn.BackgroundColor3 = isCur and pal.AccentDark or pal.BgCard
+			ref.Stroke.Color = isCur and pal.AccentHover or pal.Border
+			ref.Stroke.Thickness = isCur and 1.6 or 1
+			ref.NameLbl.TextColor3 = pal.TextMain
+			ref.Tag.Visible = isCur
+			ref.Tag.BackgroundColor3 = pal.Accent
+			ref.Tag.TextColor3 = pal.TextDark
+		end
+	end
+end
+
+local function styleTopActionBtn(btn)
+	if not btn then return end
+	btn.BackgroundColor3 = THEME.BgCard
+	local lbl = btn:FindFirstChild("Label")
+	if lbl and lbl:IsA("TextLabel") then lbl.TextColor3 = THEME.TextMuted end
+	local ic = btn:FindFirstChild("Icon")
+	if ic and ic:IsA("ImageLabel") then ic.ImageColor3 = THEME.TextMuted end
+	local st = btn:FindFirstChildOfClass("UIStroke")
+	if st then st.Color = THEME.BorderSoft end
+end
+
+local applyLiveTheme
+local rebuildThemeCards
+
+local function applyCurrentThemeToUI()
+	ToggleBtn.BackgroundColor3 = THEME.BgMain
+	ToggleBtn.TextColor3 = THEME.AccentHover
+	ToggleStroke.Color = THEME.Accent
+
+	MainFrame.BackgroundColor3 = THEME.BgMain
+	MainStrokeGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, THEME.AccentHover),
+		ColorSequenceKeypoint.new(0.45, THEME.AccentDark),
+		ColorSequenceKeypoint.new(1, THEME.Accent),
+	})
+	TopGlowLine.BackgroundColor3 = THEME.AccentHover
+	TopGlowGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, THEME.AccentDark),
+		ColorSequenceKeypoint.new(0.5, THEME.AccentHover),
+		ColorSequenceKeypoint.new(1, THEME.AccentDark),
+	})
+
+	TopBar.BackgroundColor3 = THEME.BgPanel
+	TopBarCover.BackgroundColor3 = THEME.BgPanel
+	TopBarDivider.BackgroundColor3 = THEME.Border
+	VersionBadge.BackgroundColor3 = THEME.BgCard
+	VersionBadgeStroke.Color = THEME.Border
+	VersionBadgeLbl.TextColor3 = THEME.AccentHover
+	BtnClose.BackgroundColor3 = THEME.AccentDark
+	BtnClose.TextColor3 = THEME.AccentHover
+	BtnCloseStroke.Color = THEME.Accent
+
+	for name, btn in pairs(tabButtons) do
+		local active = (name == State.ActiveTab)
+		local fg = active and THEME.TextDark or THEME.TextMuted
+		btn.BackgroundColor3 = active and THEME.Accent or THEME.BgCard
+		local lbl = btn:FindFirstChild("Label")
+		if lbl and lbl:IsA("TextLabel") then lbl.TextColor3 = fg end
+		local ic = btn:FindFirstChild("Icon")
+		if ic and ic:IsA("ImageLabel") then ic.ImageColor3 = fg end
+		local st = btn:FindFirstChildOfClass("UIStroke")
+		if st then st.Color = active and THEME.AccentHover or THEME.BorderSoft end
+	end
+	styleTopActionBtn(BtnRandom)
+	styleTopActionBtn(BtnTheme)
+
+	CharBar.BackgroundColor3 = THEME.BgPanel
+	CharBar.ScrollBarImageColor3 = THEME.Accent
+	local cbSt = CharBar:FindFirstChildOfClass("UIStroke")
+	if cbSt then cbSt.Color = THEME.BorderSoft end
+
+	LeftPanel.BackgroundColor3 = THEME.BgPanel
+	local lpSt = LeftPanel:FindFirstChildOfClass("UIStroke")
+	if lpSt then lpSt.Color = THEME.BorderSoft end
+
+	SearchBox.BackgroundColor3 = THEME.BgInput
+	SearchBox.PlaceholderColor3 = THEME.TextMuted
+	SearchBox.TextColor3 = THEME.TextMain
+	SearchStroke.Color = THEME.Border
+	LblCount.TextColor3 = THEME.TextMuted
+	EmptyLabel.TextColor3 = THEME.TextMuted
+	SkinGrid.ScrollBarImageColor3 = THEME.Accent
+
+	RightPanel.BackgroundColor3 = THEME.BgPanel
+	local rpSt = RightPanel:FindFirstChildOfClass("UIStroke")
+	if rpSt then rpSt.Color = THEME.BorderSoft end
+
+	PreviewBox.BackgroundColor3 = THEME.BgInput
+	local pbSt = PreviewBox:FindFirstChildOfClass("UIStroke")
+	if pbSt then pbSt.Color = THEME.Border end
+	PreviewBgGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, THEME.PreviewTop or THEME.BgCard),
+		ColorSequenceKeypoint.new(0.65, THEME.BgPanel),
+		ColorSequenceKeypoint.new(1, THEME.BgMain),
+	})
+	FloorGlow.BackgroundColor3 = THEME.Accent
+
+	LblSkinName.TextColor3 = THEME.TextMain
+	LblQuote.TextColor3 = THEME.TextMuted
+	LblStatus.TextColor3 = THEME.AccentHover
+
+	BtnApply.BackgroundColor3 = THEME.Accent
+	BtnApply.TextColor3 = THEME.TextDark
+	BtnApplyStroke.Color = THEME.AccentHover
+
+	BtnReset.BackgroundColor3 = THEME.AccentDark
+	BtnReset.TextColor3 = THEME.AccentHover
+	BtnResetStroke.Color = THEME.Accent
+
+	BtnFav.BackgroundColor3 = THEME.BgCard
+	Fav.UpdateButton()
+
+	if P3D.ApplyTheme then P3D.ApplyTheme() end
+
+	local savedPos = SkinGrid.CanvasPosition
+	refreshCharBar()
+	task.defer(function()
+		if SkinGrid and SkinGrid.Parent then
+			SkinGrid.CanvasPosition = savedPos
+		end
+	end)
+
+	refreshThemeModalVisuals()
+end
+
+applyLiveTheme = function(themeName, skipSave)
+	local resolved = applyThemeColors(themeName)
+	State.ThemeName = resolved
+	applyCurrentThemeToUI()
+	if not skipSave then
+		Fav.SaveSettings()
+		LblStatus.Text = "Theme: " .. resolved
+	end
+end
+
+rebuildThemeCards = function()
+	for _, ch in ipairs(ThemeGrid:GetChildren()) do
+		if ch:IsA("TextButton") then ch:Destroy() end
+	end
+	table.clear(themeCardRefs)
+
+	for idx, themeName in ipairs(THEME_ORDER) do
+		local pal = THEMES[themeName]
+		if pal then
+			local isCustom = CUSTOM_THEMES[themeName] == true
+			local item = create("TextButton", {
+				BackgroundColor3 = pal.BgCard,
+				Text = "",
+				AutoButtonColor = false,
+				LayoutOrder = idx,
+				ZIndex = 38,
+			}, ThemeGrid)
+			addCorner(item, 7)
+			local st = addStroke(item, pal.Border, 1)
+
+			local swatchRow = create("Frame", {
+				Size = UDim2.fromOffset(42, 16),
+				Position = UDim2.new(0, 8, 0.5, -8),
+				BackgroundTransparency = 1,
+				ZIndex = 39,
+			}, item)
+			create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 3),
+			}, swatchRow)
+
+			for _, col in ipairs({ pal.BgMain, pal.Accent, pal.AccentHover }) do
+				local dot = create("Frame", {
+					Size = UDim2.fromOffset(11, 11),
+					BackgroundColor3 = col,
+					BorderSizePixel = 0,
+					ZIndex = 40,
+				}, swatchRow)
+				addCorner(dot, 6)
+				addStroke(dot, pal.Border, 1)
+			end
+
+			local nameLbl = create("TextLabel", {
+				Size = UDim2.new(1, isCustom and -118 or -98, 1, 0),
+				Position = UDim2.fromOffset(54, 0),
+				BackgroundTransparency = 1,
+				Font = Enum.Font.GothamBold,
+				Text = themeName,
+				TextColor3 = pal.TextMain,
+				TextSize = 11,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				ZIndex = 39,
+			}, item)
+
+			local activeTag = create("TextLabel", {
+				Size = UDim2.fromOffset(36, 16),
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, isCustom and -28 or -8, 0.5, 0),
+				BackgroundColor3 = pal.Accent,
+				Font = Enum.Font.GothamBlack,
+				Text = "ON",
+				TextColor3 = pal.TextDark,
+				TextSize = 9,
+				Visible = (State.ThemeName == themeName),
+				ZIndex = 39,
+			}, item)
+			addCorner(activeTag, 8)
+
+			if isCustom then
+				local delBtn = create("TextButton", {
+					Size = UDim2.fromOffset(18, 18),
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -6, 0.5, 0),
+					BackgroundColor3 = pal.BgMain,
+					Font = Enum.Font.GothamBold,
+					Text = "×",
+					TextColor3 = pal.TextMuted,
+					TextSize = 12,
+					AutoButtonColor = false,
+					ZIndex = 40,
+				}, item)
+				addCorner(delBtn, 5)
+				delBtn.MouseButton1Click:Connect(function()
+					CUSTOM_THEMES[themeName] = nil
+					THEMES[themeName] = nil
+					for i, n in ipairs(THEME_ORDER) do
+						if n == themeName then
+							table.remove(THEME_ORDER, i)
+							break
+						end
+					end
+					Fav.SaveCustomThemes()
+					if State.ThemeName == themeName then
+						applyLiveTheme("Crimson", false)
+					end
+					rebuildThemeCards()
+				end)
+			end
+
+			themeCardRefs[themeName] = {
+				Btn = item,
+				Stroke = st,
+				NameLbl = nameLbl,
+				Tag = activeTag,
+			}
+
+			item.MouseButton1Click:Connect(function()
+				pulseButton(item)
+				applyLiveTheme(themeName, false)
+			end)
+		end
+	end
+	refreshThemeModalVisuals()
+end
+rebuildThemeCards()
+
+BtnPreviewCustom.MouseButton1Click:Connect(function()
+	pulseButton(BtnPreviewCustom)
+	local pal = buildCustomPalette(draftColors)
+	for k, v in pairs(pal) do THEME[k] = v end
+	applyCurrentThemeToUI()
+	LblStatus.Text = "Previewing custom theme"
+end)
+
+BtnSaveCustom.MouseButton1Click:Connect(function()
+	pulseButton(BtnSaveCustom)
+	local rawName = (CreatorNameBox.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	if rawName == "" then
+		local n = 1
+		while THEMES["Custom " .. tostring(n)] do n += 1 end
+		rawName = "Custom " .. tostring(n)
+	else
+		rawName = rawName:sub(1, 20)
+	end
+	THEMES[rawName] = buildCustomPalette(draftColors)
+	CUSTOM_THEMES[rawName] = true
+	local exists = false
+	for _, existing in ipairs(THEME_ORDER) do
+		if existing == rawName then exists = true break end
+	end
+	if not exists then
+		table.insert(THEME_ORDER, rawName)
+	end
+	Fav.SaveCustomThemes()
+	CreatorNameBox.Text = ""
+	setCreatorOpen(false)
+	rebuildThemeCards()
+	applyLiveTheme(rawName, false)
+end)
+
+BtnTheme.MouseButton1Click:Connect(function()
+	pulseButton(BtnTheme)
+	setThemeModalOpen(not themeModalOpen)
+end)
+BtnThemeClose.MouseButton1Click:Connect(function()
+	setThemeModalOpen(false)
+end)
+ThemeModalOverlay.MouseButton1Click:Connect(function()
+	setThemeModalOpen(false)
 end)
 
 BtnFav.MouseButton1Click:Connect(function()
