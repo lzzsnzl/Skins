@@ -1351,22 +1351,22 @@ function JD_VFX.Load()
 	return {}
 end
 
-local function jdVec3(t)
+function JD_VFX.jdVec3(t)
 	if type(t) ~= "table" then return Vector3.zero end
 	return Vector3.new(t[1] or 0, t[2] or 0, t[3] or 0)
 end
 
-local function jdVec2(t)
+function JD_VFX.jdVec2(t)
 	if type(t) ~= "table" then return Vector2.zero end
 	return Vector2.new(t[1] or 0, t[2] or 0)
 end
 
-local function jdColor3(t)
+function JD_VFX.jdColor3(t)
 	if type(t) ~= "table" then return Color3.new(1, 1, 1) end
 	return Color3.fromRGB(t[1] or 255, t[2] or 255, t[3] or 255)
 end
 
-local function jdCFrame(t)
+function JD_VFX.jdCFrame(t)
 	if type(t) ~= "table" then return CFrame.new() end
 	if #t == 3 then
 		return CFrame.new(t[1] or 0, t[2] or 0, t[3] or 0)
@@ -1379,7 +1379,7 @@ local function jdCFrame(t)
 	)
 end
 
-local function jdNumRange(t)
+function JD_VFX.jdNumRange(t)
 	if type(t) ~= "table" then return NumberRange.new(1) end
 	local a = t[1] or 0
 	local b = t[2] or a
@@ -1387,7 +1387,7 @@ local function jdNumRange(t)
 	return NumberRange.new(a, b)
 end
 
-local function jdNumSeq(t, allowNeg)
+function JD_VFX.jdNumSeq(t, allowNeg)
 	if type(t) ~= "table" or #t == 0 then return NumberSequence.new(1) end
 	local kps = {}
 	for _, pt in ipairs(t) do
@@ -1401,7 +1401,7 @@ local function jdNumSeq(t, allowNeg)
 	return ok and ns or NumberSequence.new(1)
 end
 
-local function jdColSeq(t)
+function JD_VFX.jdColSeq(t)
 	if type(t) ~= "table" or #t == 0 then return ColorSequence.new(Color3.new(1, 1, 1)) end
 	local kps = {}
 	for _, pt in ipairs(t) do
@@ -1411,7 +1411,7 @@ local function jdColSeq(t)
 	return ok and cs or ColorSequence.new(Color3.new(1, 1, 1))
 end
 
-local function jdEnum(enumType, name, fallback)
+function JD_VFX.jdEnum(enumType, name, fallback)
 	if type(name) == "string" then
 		local ok, val = pcall(function() return enumType[name] end)
 		if ok and val ~= nil then return val end
@@ -1431,11 +1431,11 @@ function JD_VFX.Build(nodes)
 		if cls == "Part" or cls == "MeshPart" then
 			inst = Instance.new("Part")
 			inst.Name = nd.n
-			if nd.sh then pcall(function() inst.Shape = jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end) end
-			if nd.sz then pcall(function() inst.Size = jdVec3(nd.sz) end) end
-			if nd.cf then pcall(function() inst.CFrame = jdCFrame(nd.cf) end) end
-			if nd.col then pcall(function() inst.Color = jdColor3(nd.col) end) end
-			pcall(function() inst.Material = jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end)
+			if nd.sh then pcall(function() inst.Shape = JD_VFX.jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end) end
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdVec3(nd.sz) end) end
+			if nd.cf then pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColor3(nd.col) end) end
+			pcall(function() inst.Material = JD_VFX.jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end)
 			inst.Transparency = nd.tr or 0
 			inst.Anchored = true
 			inst.CanCollide = false
@@ -1452,51 +1452,51 @@ function JD_VFX.Build(nodes)
 		elseif cls == "Attachment" then
 			inst = Instance.new("Attachment")
 			inst.Name = nd.n
-			if nd.cf then pcall(function() inst.CFrame = jdCFrame(nd.cf) end) end
+			if nd.cf then pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end) end
 		elseif cls == "Decal" or cls == "Texture" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			pcall(function() inst.Face = jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end)
+			pcall(function() inst.Face = JD_VFX.jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end)
 			if nd.tr then inst.Transparency = nd.tr end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 		elseif cls == "SpecialMesh" then
 			inst = Instance.new("SpecialMesh")
 			inst.Name = nd.n
-			pcall(function() inst.MeshType = jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end)
+			pcall(function() inst.MeshType = JD_VFX.jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end)
 			if nd.mid then pcall(function() inst.MeshId = nd.mid end) end
 			if nd.tid then pcall(function() inst.TextureId = nd.tid end) end
-			if nd.sc then pcall(function() inst.Scale = jdVec3(nd.sc) end) end
-			if nd.off then pcall(function() inst.Offset = jdVec3(nd.off) end) end
+			if nd.sc then pcall(function() inst.Scale = JD_VFX.jdVec3(nd.sc) end) end
+			if nd.off then pcall(function() inst.Offset = JD_VFX.jdVec3(nd.off) end) end
 		elseif cls == "ParticleEmitter" then
 			inst = Instance.new("ParticleEmitter")
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.sz then pcall(function() inst.Size = jdNumSeq(nd.sz, false) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdNumSeq(nd.sz, false) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if nd.rt then pcall(function() inst.Rate = nd.rt end) end
-			if nd.lt then pcall(function() inst.Lifetime = jdNumRange(nd.lt) end) end
-			if nd.sp then pcall(function() inst.Speed = jdNumRange(nd.sp) end) end
-			if nd.rs then pcall(function() inst.RotSpeed = jdNumRange(nd.rs) end) end
-			if nd.ro then pcall(function() inst.Rotation = jdNumRange(nd.ro) end) end
-			if nd.sa then pcall(function() inst.SpreadAngle = jdVec2(nd.sa) end) end
-			if nd.ac then pcall(function() inst.Acceleration = jdVec3(nd.ac) end) end
+			if nd.lt then pcall(function() inst.Lifetime = JD_VFX.jdNumRange(nd.lt) end) end
+			if nd.sp then pcall(function() inst.Speed = JD_VFX.jdNumRange(nd.sp) end) end
+			if nd.rs then pcall(function() inst.RotSpeed = JD_VFX.jdNumRange(nd.rs) end) end
+			if nd.ro then pcall(function() inst.Rotation = JD_VFX.jdNumRange(nd.ro) end) end
+			if nd.sa then pcall(function() inst.SpreadAngle = JD_VFX.jdVec2(nd.sa) end) end
+			if nd.ac then pcall(function() inst.Acceleration = JD_VFX.jdVec3(nd.ac) end) end
 			if nd.dg then pcall(function() inst.Drag = nd.dg end) end
 			if nd.le ~= nil then pcall(function() inst.LightEmission = nd.le end) end
 			if nd.li ~= nil then pcall(function() inst.LightInfluence = nd.li end) end
 			if nd.zo ~= nil then pcall(function() inst.ZOffset = nd.zo end) end
 			pcall(function() inst.LockedToPart = (nd.lp == true) end)
-			if nd.ori then pcall(function() inst.Orientation = jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
-			if nd.ed then pcall(function() inst.EmissionDirection = jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
-			if nd.sq then pcall(function() inst.Squash = jdNumSeq(nd.sq, true) end) end
+			if nd.ori then pcall(function() inst.Orientation = JD_VFX.jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
+			if nd.ed then pcall(function() inst.EmissionDirection = JD_VFX.jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
+			if nd.sq then pcall(function() inst.Squash = JD_VFX.jdNumSeq(nd.sq, true) end) end
 			inst.Enabled = true
 		elseif cls == "Beam" or cls == "Trail" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if cls == "Beam" then
 				if nd.w0 then pcall(function() inst.Width0 = nd.w0 end) end
 				if nd.w1 then pcall(function() inst.Width1 = nd.w1 end) end
@@ -1509,7 +1509,7 @@ function JD_VFX.Build(nodes)
 		elseif cls == "PointLight" or cls == "SpotLight" or cls == "SurfaceLight" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
-			if nd.col then inst.Color = jdColor3(nd.col) end
+			if nd.col then inst.Color = JD_VFX.jdColor3(nd.col) end
 			if nd.br then inst.Brightness = nd.br end
 			if nd.rg then inst.Range = nd.rg end
 			inst.Enabled = (nd.en ~= false)
@@ -3581,13 +3581,13 @@ local function bsHydrateValue(v, depth)
 	depth = (depth or 0) + 1
 	if depth > 10 then return v end
 	if v.__type == "CFrame" and type(v.v) == "table" then
-		return jdCFrame(v.v)
+		return JD_VFX.jdCFrame(v.v)
 	elseif v.__type == "Color3" and type(v.v) == "table" then
-		return jdColor3(v.v)
+		return JD_VFX.jdColor3(v.v)
 	elseif v.__type == "Vector3" and type(v.v) == "table" then
-		return jdVec3(v.v)
+		return JD_VFX.jdVec3(v.v)
 	elseif v.__type == "NumberRange" and type(v.v) == "table" then
-		return jdNumRange(v.v)
+		return JD_VFX.jdNumRange(v.v)
 	end
 	local out = {}
 	for k, val in pairs(v) do
@@ -3683,11 +3683,11 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 			else
 				inst = Instance.new("Part")
 				inst.Name = nd.n
-				if nd.sh then pcall(function() inst.Shape = jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end) end
+				if nd.sh then pcall(function() inst.Shape = JD_VFX.jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end) end
 			end
-			if nd.sz then pcall(function() inst.Size = jdVec3(nd.sz) end) end
-			if nd.col then pcall(function() inst.Color = jdColor3(nd.col) end) end
-			pcall(function() inst.Material = jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end)
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdVec3(nd.sz) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColor3(nd.col) end) end
+			pcall(function() inst.Material = JD_VFX.jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end)
 			inst.Transparency = nd.tr or 0
 			if nd.ref then inst.Reflectance = nd.ref end
 			if nd.cs == false then inst.CastShadow = false end
@@ -3697,9 +3697,9 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 			inst.CanTouch = false
 			inst.Massless = true
 			if nd.rcf then
-				pcall(function() inst.CFrame = jdCFrame(nd.rcf) end)
+				pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.rcf) end)
 			elseif nd.cf then
-				pcall(function() inst.CFrame = jdCFrame(nd.cf) end)
+				pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end)
 			end
 			if cls == "MeshPart" and not realMP and nd.mid and not hasDecalChild[nd.i] then
 				local sm = Instance.new("SpecialMesh")
@@ -3716,12 +3716,12 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 		elseif cls == "SpecialMesh" then
 			inst = Instance.new("SpecialMesh")
 			inst.Name = nd.n
-			pcall(function() inst.MeshType = jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end)
+			pcall(function() inst.MeshType = JD_VFX.jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end)
 			if nd.mid then pcall(function() inst.MeshId = nd.mid end) end
 			if nd.tid then pcall(function() inst.TextureId = nd.tid end) end
-			if nd.sc then pcall(function() inst.Scale = jdVec3(nd.sc) end) end
-			if nd.off then pcall(function() inst.Offset = jdVec3(nd.off) end) end
-			if nd.vc then pcall(function() inst.VertexColor = jdVec3(nd.vc) end) end
+			if nd.sc then pcall(function() inst.Scale = JD_VFX.jdVec3(nd.sc) end) end
+			if nd.off then pcall(function() inst.Offset = JD_VFX.jdVec3(nd.off) end) end
+			if nd.vc then pcall(function() inst.VertexColor = JD_VFX.jdVec3(nd.vc) end) end
 		elseif cls == "SurfaceAppearance" then
 			inst = Instance.new("SurfaceAppearance")
 			inst.Name = nd.n
@@ -3733,88 +3733,88 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 			inst = Instance.new("Shirt")
 			inst.Name = nd.n
 			if nd.tx then inst.ShirtTemplate = nd.tx end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 		elseif cls == "Pants" then
 			inst = Instance.new("Pants")
 			inst.Name = nd.n
 			if nd.tx then inst.PantsTemplate = nd.tx end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 		elseif cls == "ShirtGraphic" then
 			inst = Instance.new("ShirtGraphic")
 			inst.Name = nd.n
 			if nd.tx then inst.Graphic = nd.tx end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 		elseif cls == "BodyColors" then
 			inst = Instance.new("BodyColors")
 			inst.Name = nd.n
 			if type(nd.bc) == "table" then
-				if nd.bc.Head then inst.HeadColor3 = jdColor3(nd.bc.Head) end
-				if nd.bc.Torso then inst.TorsoColor3 = jdColor3(nd.bc.Torso) end
-				if nd.bc.LeftArm then inst.LeftArmColor3 = jdColor3(nd.bc.LeftArm) end
-				if nd.bc.RightArm then inst.RightArmColor3 = jdColor3(nd.bc.RightArm) end
-				if nd.bc.LeftLeg then inst.LeftLegColor3 = jdColor3(nd.bc.LeftLeg) end
-				if nd.bc.RightLeg then inst.RightLegColor3 = jdColor3(nd.bc.RightLeg) end
+				if nd.bc.Head then inst.HeadColor3 = JD_VFX.jdColor3(nd.bc.Head) end
+				if nd.bc.Torso then inst.TorsoColor3 = JD_VFX.jdColor3(nd.bc.Torso) end
+				if nd.bc.LeftArm then inst.LeftArmColor3 = JD_VFX.jdColor3(nd.bc.LeftArm) end
+				if nd.bc.RightArm then inst.RightArmColor3 = JD_VFX.jdColor3(nd.bc.RightArm) end
+				if nd.bc.LeftLeg then inst.LeftLegColor3 = JD_VFX.jdColor3(nd.bc.LeftLeg) end
+				if nd.bc.RightLeg then inst.RightLegColor3 = JD_VFX.jdColor3(nd.bc.RightLeg) end
 			end
 		elseif cls == "CharacterMesh" then
 			inst = Instance.new("CharacterMesh")
 			inst.Name = nd.n
-			if nd.bp then pcall(function() inst.BodyPart = jdEnum(Enum.BodyPart, nd.bp, Enum.BodyPart.Torso) end) end
+			if nd.bp then pcall(function() inst.BodyPart = JD_VFX.jdEnum(Enum.BodyPart, nd.bp, Enum.BodyPart.Torso) end) end
 			if nd.mid and nd.mid ~= 0 then pcall(function() inst.MeshId = nd.mid end) end
 			if nd.tid and nd.tid ~= 0 then pcall(function() inst.BaseTextureId = nd.tid end) end
 			if nd.oid and nd.oid ~= 0 then pcall(function() inst.OverlayTextureId = nd.oid end) end
 		elseif cls == "Accessory" then
 			inst = Instance.new("Accessory")
 			inst.Name = nd.n
-			if nd.ap then pcall(function() inst.AttachmentPoint = jdCFrame(nd.ap) end) end
+			if nd.ap then pcall(function() inst.AttachmentPoint = JD_VFX.jdCFrame(nd.ap) end) end
 		elseif cls == "Decal" or cls == "Texture" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			pcall(function() inst.Face = jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end)
+			pcall(function() inst.Face = JD_VFX.jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end)
 			if nd.tr then inst.Transparency = nd.tr end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 		elseif cls == "Attachment" then
 			inst = Instance.new("Attachment")
 			inst.Name = nd.n
-			if nd.cf then pcall(function() inst.CFrame = jdCFrame(nd.cf) end) end
+			if nd.cf then pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end) end
 		elseif cls == "Motor6D" or cls == "Weld" or cls == "WeldConstraint" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if cls ~= "WeldConstraint" then
-				if nd.c0 then pcall(function() inst.C0 = jdCFrame(nd.c0) end) end
-				if nd.c1 then pcall(function() inst.C1 = jdCFrame(nd.c1) end) end
+				if nd.c0 then pcall(function() inst.C0 = JD_VFX.jdCFrame(nd.c0) end) end
+				if nd.c1 then pcall(function() inst.C1 = JD_VFX.jdCFrame(nd.c1) end) end
 			end
 			table.insert(joints, { inst = inst, nd = nd })
 		elseif cls == "ParticleEmitter" then
 			inst = Instance.new("ParticleEmitter")
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.sz then pcall(function() inst.Size = jdNumSeq(nd.sz, false) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdNumSeq(nd.sz, false) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if nd.rt then pcall(function() inst.Rate = nd.rt end) end
-			if nd.lt then pcall(function() inst.Lifetime = jdNumRange(nd.lt) end) end
-			if nd.sp then pcall(function() inst.Speed = jdNumRange(nd.sp) end) end
-			if nd.rs then pcall(function() inst.RotSpeed = jdNumRange(nd.rs) end) end
-			if nd.ro then pcall(function() inst.Rotation = jdNumRange(nd.ro) end) end
-			if nd.sa then pcall(function() inst.SpreadAngle = jdVec2(nd.sa) end) end
-			if nd.ac then pcall(function() inst.Acceleration = jdVec3(nd.ac) end) end
+			if nd.lt then pcall(function() inst.Lifetime = JD_VFX.jdNumRange(nd.lt) end) end
+			if nd.sp then pcall(function() inst.Speed = JD_VFX.jdNumRange(nd.sp) end) end
+			if nd.rs then pcall(function() inst.RotSpeed = JD_VFX.jdNumRange(nd.rs) end) end
+			if nd.ro then pcall(function() inst.Rotation = JD_VFX.jdNumRange(nd.ro) end) end
+			if nd.sa then pcall(function() inst.SpreadAngle = JD_VFX.jdVec2(nd.sa) end) end
+			if nd.ac then pcall(function() inst.Acceleration = JD_VFX.jdVec3(nd.ac) end) end
 			if nd.dg then pcall(function() inst.Drag = nd.dg end) end
 			if nd.le ~= nil then pcall(function() inst.LightEmission = nd.le end) end
 			if nd.li ~= nil then pcall(function() inst.LightInfluence = nd.li end) end
 			if nd.zo ~= nil then pcall(function() inst.ZOffset = nd.zo end) end
 			pcall(function() inst.LockedToPart = (nd.lp == true) end)
-			if nd.ori then pcall(function() inst.Orientation = jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
-			if nd.ed then pcall(function() inst.EmissionDirection = jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
-			if nd.sq then pcall(function() inst.Squash = jdNumSeq(nd.sq, true) end) end
+			if nd.ori then pcall(function() inst.Orientation = JD_VFX.jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
+			if nd.ed then pcall(function() inst.EmissionDirection = JD_VFX.jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
+			if nd.sq then pcall(function() inst.Squash = JD_VFX.jdNumSeq(nd.sq, true) end) end
 			if nd.fbl then
-				pcall(function() inst.FlipbookLayout = jdEnum(Enum.ParticleFlipbookLayout, nd.fbl, Enum.ParticleFlipbookLayout.None) end)
+				pcall(function() inst.FlipbookLayout = JD_VFX.jdEnum(Enum.ParticleFlipbookLayout, nd.fbl, Enum.ParticleFlipbookLayout.None) end)
 			end
 			if nd.fbm then
-				pcall(function() inst.FlipbookMode = jdEnum(Enum.ParticleFlipbookMode, nd.fbm, Enum.ParticleFlipbookMode.Loop) end)
+				pcall(function() inst.FlipbookMode = JD_VFX.jdEnum(Enum.ParticleFlipbookMode, nd.fbm, Enum.ParticleFlipbookMode.Loop) end)
 			end
 			if nd.fbr then
-				pcall(function() inst.FlipbookFramerate = jdNumRange(nd.fbr) end)
+				pcall(function() inst.FlipbookFramerate = JD_VFX.jdNumRange(nd.fbr) end)
 			end
 			if nd.ts ~= nil then
 				pcall(function() inst.TimeScale = nd.ts end)
@@ -3824,8 +3824,8 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if cls == "Beam" then
 				if nd.w0 then pcall(function() inst.Width0 = nd.w0 end) end
 				if nd.w1 then pcall(function() inst.Width1 = nd.w1 end) end
@@ -3840,19 +3840,19 @@ function BUNDLED_SKINS.BuildInstanceTree(nodes, isRig)
 		elseif cls == "PointLight" or cls == "SpotLight" or cls == "SurfaceLight" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
-			if nd.col then inst.Color = jdColor3(nd.col) end
+			if nd.col then inst.Color = JD_VFX.jdColor3(nd.col) end
 			if nd.br then inst.Brightness = nd.br end
 			if nd.rg then inst.Range = nd.rg end
 			inst.Enabled = (nd.en ~= false)
 		elseif cls == "Highlight" then
 			inst = Instance.new("Highlight")
 			inst.Name = nd.n
-			if nd.fc then inst.FillColor = jdColor3(nd.fc) end
+			if nd.fc then inst.FillColor = JD_VFX.jdColor3(nd.fc) end
 			if nd.ft ~= nil then inst.FillTransparency = nd.ft end
-			if nd.oc then inst.OutlineColor = jdColor3(nd.oc) end
+			if nd.oc then inst.OutlineColor = JD_VFX.jdColor3(nd.oc) end
 			if nd.ot ~= nil then inst.OutlineTransparency = nd.ot end
 			if nd.dm then
-				pcall(function() inst.DepthMode = jdEnum(Enum.HighlightDepthMode, nd.dm, Enum.HighlightDepthMode.Occluded) end)
+				pcall(function() inst.DepthMode = JD_VFX.jdEnum(Enum.HighlightDepthMode, nd.dm, Enum.HighlightDepthMode.Occluded) end)
 			end
 			inst.Enabled = (nd.en ~= false)
 		end
@@ -5704,7 +5704,8 @@ local function restoreOriginalAudio()
 	table.clear(State.OriginalAudioState)
 end
 
-local VA_EVENT_ALIASES = {
+local VL = {}
+VL.VA_EVENT_ALIASES = {
 	RequestElliotPizza = { "RequestElliotPizza", "ElliotPizza" },
 	RequestDusekkarProtection = { "RequestDusekkarProtection", "DusekkarProtection" },
 	RequestBuildermanSentry = { "RequestBuildermanSentry", "BuildermanSentry" },
@@ -5741,14 +5742,14 @@ local VA_EVENT_ALIASES = {
 	BurningStatus = { "BurningStatus" },
 }
 
-local VA_SOUND_TRIGGERS = {}
-for evName, aliases in pairs(VA_EVENT_ALIASES) do
+VL.VA_SOUND_TRIGGERS = {}
+for evName, aliases in pairs(VL.VA_EVENT_ALIASES) do
 	for _, al in ipairs(aliases) do
-		table.insert(VA_SOUND_TRIGGERS, { al:lower(), evName })
+		table.insert(VL.VA_SOUND_TRIGGERS, { al:lower(), evName })
 	end
 end
 
-local function destroyVoicelineEngine()
+function VL.destroyVoicelineEngine()
 	if CUSTOM_AUDIO and CUSTOM_AUDIO.ClearSFX then CUSTOM_AUDIO.ClearSFX() end
 	if State.IdleVoicelineThread then
 		pcall(function() task.cancel(State.IdleVoicelineThread) end)
@@ -5770,7 +5771,7 @@ local function destroyVoicelineEngine()
 	State.LastSurvivorTriggered = false
 end
 
-local function collectLinesFromNode(node, outList, defaultVol, visited)
+function VL.collectLinesFromNode(node, outList, defaultVol, visited)
 	visited = visited or {}
 	if not node or visited[node] then return end
 	if type(node) == "string" or type(node) == "number" then
@@ -5819,13 +5820,13 @@ local function collectLinesFromNode(node, outList, defaultVol, visited)
 				table.insert(outList, { id = id, vol = defaultVol })
 			end
 		elseif type(v) == "table" then
-			collectLinesFromNode(v, outList, defaultVol, visited)
+			VL.collectLinesFromNode(v, outList, defaultVol, visited)
 		end
 	end
 	visited[node] = nil
 end
 
-local function buildVoicelineBank(mergedCfg)
+function VL.buildVoicelineBank(mergedCfg)
 	local bank = {}
 	if type(mergedCfg) ~= "table" then return bank end
 
@@ -5840,7 +5841,7 @@ local function buildVoicelineBank(mergedCfg)
 	for eventName, rawVal in pairs(vlRoot) do
 		if type(eventName) == "string" and rawVal ~= false and rawVal ~= nil then
 			local lines = {}
-			collectLinesFromNode(rawVal, lines, baseVol, {})
+			VL.collectLinesFromNode(rawVal, lines, baseVol, {})
 			if #lines > 0 then
 				bank[eventName:lower()] = lines
 			end
@@ -5850,7 +5851,7 @@ local function buildVoicelineBank(mergedCfg)
 	return bank
 end
 
-local function getVoicelineSpeakerPart(character)
+function VL.getVoicelineSpeakerPart(character)
 	if State.LocalRig and State.LocalRig.Parent then
 		local hrp = State.LocalRig:FindFirstChild("HumanoidRootPart") or State.LocalRig:FindFirstChild("Head")
 		if hrp then return hrp end
@@ -5858,11 +5859,11 @@ local function getVoicelineSpeakerPart(character)
 	return (character and (character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart"))) or SoundService
 end
 
-local function triggerVoicelineEvent(character, bank, eventName, opts)
+function VL.triggerVoicelineEvent(character, bank, eventName, opts)
 	opts = opts or {}
 	if not bank or not next(bank) then return false end
 
-	local candidates = VA_EVENT_ALIASES[eventName] or { eventName }
+	local candidates = VL.VA_EVENT_ALIASES[eventName] or { eventName }
 	local chosenList = nil
 	for _, cand in ipairs(candidates) do
 		local list = bank[tostring(cand):lower()]
@@ -5895,7 +5896,7 @@ local function triggerVoicelineEvent(character, bank, eventName, opts)
 		State.VoicelineSound = s
 	end
 
-	local speaker = getVoicelineSpeakerPart(character)
+	local speaker = VL.getVoicelineSpeakerPart(character)
 	if speaker and speaker:IsA("BasePart") and State.VoicelineSound.Parent ~= speaker then
 		pcall(function() State.VoicelineSound.Parent = speaker end)
 	end
@@ -5917,9 +5918,9 @@ local function triggerVoicelineEvent(character, bank, eventName, opts)
 	return true
 end
 
-local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, origAnimIdToKey, origSoundFlat)
-	destroyVoicelineEngine()
-	local bank = prebuiltBank or buildVoicelineBank(mergedCfg)
+function VL.hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, origAnimIdToKey, origSoundFlat)
+	VL.destroyVoicelineEngine()
+	local bank = prebuiltBank or VL.buildVoicelineBank(mergedCfg)
 	if not next(bank) then return end
 
 	local hum = character:FindFirstChildOfClass("Humanoid")
@@ -5934,51 +5935,51 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 			State.LastHealth = newHp
 
 			if newHp <= 0 then
-				triggerVoicelineEvent(character, bank, "Died", { Cooldown = 8, VolumeMult = 1.2 })
+				VL.triggerVoicelineEvent(character, bank, "Died", { Cooldown = 8, VolumeMult = 1.2 })
 				return
 			end
 
 			if newHp < prevHp and (prevHp - newHp) >= 5 then
-				triggerVoicelineEvent(character, bank, "Injured", { Cooldown = 2.2 })
+				VL.triggerVoicelineEvent(character, bank, "Injured", { Cooldown = 2.2 })
 			end
 
 			local isLow = newHp <= (hum.MaxHealth * 0.35)
 			if isLow and not State.LastLowHPState then
-				triggerVoicelineEvent(character, bank, "LowHPIdle", { Cooldown = 5 })
+				VL.triggerVoicelineEvent(character, bank, "LowHPIdle", { Cooldown = 5 })
 			end
 			State.LastLowHPState = isLow
 		end))
 
 		table.insert(State.ActiveConnections, hum.Died:Once(function()
-			triggerVoicelineEvent(character, bank, "Died", { Cooldown = 8, VolumeMult = 1.2 })
+			VL.triggerVoicelineEvent(character, bank, "Died", { Cooldown = 8, VolumeMult = 1.2 })
 		end))
 	end
 
 	local function checkAttributeTriggers()
 		if not State.LastCrouchState and (character:GetAttribute("Crouching") == true or character:GetAttribute("IsCrouching") == true) then
 			State.LastCrouchState = true
-			triggerVoicelineEvent(character, bank, "Crouch", { Cooldown = 2.5 })
+			VL.triggerVoicelineEvent(character, bank, "Crouch", { Cooldown = 2.5 })
 		elseif not (character:GetAttribute("Crouching") == true or character:GetAttribute("IsCrouching") == true) then
 			State.LastCrouchState = false
 		end
 
 		if not State.LastSk8State and (character:GetAttribute("Sk8ing") == true or character:GetAttribute("Skateboarding") == true or character:GetAttribute("UsingSk8") == true) then
 			State.LastSk8State = true
-			triggerVoicelineEvent(character, bank, "Sk8", { Cooldown = 3 })
+			VL.triggerVoicelineEvent(character, bank, "Sk8", { Cooldown = 3 })
 		elseif not (character:GetAttribute("Sk8ing") == true or character:GetAttribute("Skateboarding") == true or character:GetAttribute("UsingSk8") == true) then
 			State.LastSk8State = false
 		end
 
 		if not State.LastBurningState and (character:GetAttribute("Burning") == true or character:GetAttribute("OnFire") == true) then
 			State.LastBurningState = true
-			triggerVoicelineEvent(character, bank, "BurningStatus", { Cooldown = 3.5 })
+			VL.triggerVoicelineEvent(character, bank, "BurningStatus", { Cooldown = 3.5 })
 		elseif not (character:GetAttribute("Burning") == true or character:GetAttribute("OnFire") == true) then
 			State.LastBurningState = false
 		end
 
 		if not State.LastSurvivorTriggered and (character:GetAttribute("LastSurvivor") == true or character:GetAttribute("IsLastSurvivor") == true) then
 			State.LastSurvivorTriggered = true
-			triggerVoicelineEvent(character, bank, "LastSurvivor007n7", { Cooldown = 10 })
+			VL.triggerVoicelineEvent(character, bank, "LastSurvivor007n7", { Cooldown = 10 })
 		end
 	end
 
@@ -5989,9 +5990,9 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 		if lowAttr:find("request") or lowAttr:find("voiceline") then
 			local val = character:GetAttribute(attrName)
 			if type(val) == "string" and val ~= "" then
-				triggerVoicelineEvent(character, bank, val, { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, val, { Cooldown = 1.5 })
 			elseif val == true then
-				triggerVoicelineEvent(character, bank, attrName, { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, attrName, { Cooldown = 1.5 })
 			end
 		end
 	end))
@@ -6011,10 +6012,10 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 			local nl = inst.Name:lower()
 			local sid = normalizeAssetId(inst.SoundId)
 			local mappedSoundKey = sid and origSoundIdToKey[sid] or ""
-			for i = 1, #VA_SOUND_TRIGGERS do
-				local trig = VA_SOUND_TRIGGERS[i]
+			for i = 1, #VL.VA_SOUND_TRIGGERS do
+				local trig = VL.VA_SOUND_TRIGGERS[i]
 				if nl:find(trig[1], 1, true) or (mappedSoundKey ~= "" and mappedSoundKey:find(trig[1], 1, true)) then
-					triggerVoicelineEvent(character, bank, trig[2], { Cooldown = 1.3 })
+					VL.triggerVoicelineEvent(character, bank, trig[2], { Cooldown = 1.3 })
 					return
 				end
 			end
@@ -6022,15 +6023,15 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 			if State.ScreenGui and inst:IsDescendantOf(State.ScreenGui) then return end
 			local txt = tostring(inst.Text or ""):lower()
 			if txt:find("pizza") then
-				triggerVoicelineEvent(character, bank, "RequestElliotPizza", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RequestElliotPizza", { Cooldown = 2 })
 			elseif txt:find("shield") or txt:find("protect") or txt:find("force") then
-				triggerVoicelineEvent(character, bank, "RequestDusekkarProtection", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RequestDusekkarProtection", { Cooldown = 2 })
 			elseif txt:find("sentry") then
-				triggerVoicelineEvent(character, bank, "RequestBuildermanSentry", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RequestBuildermanSentry", { Cooldown = 2 })
 			elseif txt:find("dispenser") then
-				triggerVoicelineEvent(character, bank, "RequestBuildermanDispenser", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RequestBuildermanDispenser", { Cooldown = 2 })
 			elseif txt:find("heal") or txt:find("bleed") or txt:find("hemorrhage") then
-				triggerVoicelineEvent(character, bank, "RequestHemmorhageAsk", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RequestHemmorhageAsk", { Cooldown = 2 })
 			end
 		end
 	end
@@ -6048,47 +6049,47 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 			local mappedKey = animId and origAnimIdToKey and origAnimIdToKey[animId]
 			local animName = ((mappedKey and tostring(mappedKey)) or (rawAnim and rawAnim.Name) or ""):lower()
 			if animName:find("slash") then
-				triggerVoicelineEvent(character, bank, "Slash", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "Slash", { Cooldown = 1.4 })
 			elseif animName:find("punch") then
-				triggerVoicelineEvent(character, bank, "Punch", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "Punch", { Cooldown = 1.4 })
 			elseif animName:find("dagger") or animName:find("stab") then
-				triggerVoicelineEvent(character, bank, "Dagger", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "Dagger", { Cooldown = 1.4 })
 			elseif animName:find("shoot") or animName:find("gun") then
-				triggerVoicelineEvent(character, bank, "Shoot", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "Shoot", { Cooldown = 1.4 })
 			elseif animName:find("coin") or animName:find("flip") then
-				triggerVoicelineEvent(character, bank, "CoinFlip", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "CoinFlip", { Cooldown = 1.4 })
 			elseif animName:find("hat") then
-				triggerVoicelineEvent(character, bank, "HatFix", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "HatFix", { Cooldown = 1.4 })
 			elseif animName:find("reroll") then
-				triggerVoicelineEvent(character, bank, "Reroll", { Cooldown = 1.4 })
+				VL.triggerVoicelineEvent(character, bank, "Reroll", { Cooldown = 1.4 })
 			elseif animName:find("pizza") or animName:find("chicken") or animName:find("eat") then
-				if not triggerVoicelineEvent(character, bank, "EatPizza", { Cooldown = 1.5 }) then
-					triggerVoicelineEvent(character, bank, "Ghostburger", { Cooldown = 1.5 })
+				if not VL.triggerVoicelineEvent(character, bank, "EatPizza", { Cooldown = 1.5 }) then
+					VL.triggerVoicelineEvent(character, bank, "Ghostburger", { Cooldown = 1.5 })
 				end
 			elseif animName:find("medkit") then
-				triggerVoicelineEvent(character, bank, "UseMedkit", { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, "UseMedkit", { Cooldown = 1.5 })
 			elseif animName:find("cola") then
-				triggerVoicelineEvent(character, bank, "BloxyCola", { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, "BloxyCola", { Cooldown = 1.5 })
 			elseif animName:find("ghost") or animName:find("burger") then
-				triggerVoicelineEvent(character, bank, "Ghostburger", { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, "Ghostburger", { Cooldown = 1.5 })
 			elseif animName:find("slate") or animName:find("potion") then
-				triggerVoicelineEvent(character, bank, "SlateskinPotion", { Cooldown = 1.5 })
+				VL.triggerVoicelineEvent(character, bank, "SlateskinPotion", { Cooldown = 1.5 })
 			elseif animName:find("rush") then
-				triggerVoicelineEvent(character, bank, "RushHour", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "RushHour", { Cooldown = 2 })
 			elseif animName:find("sk8") or animName:find("skate") then
-				triggerVoicelineEvent(character, bank, "Sk8", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "Sk8", { Cooldown = 2 })
 			elseif animName:find("vandal") or animName:find("spray") then
-				triggerVoicelineEvent(character, bank, "Vandalism", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "Vandalism", { Cooldown = 2 })
 			elseif animName:find("beam") or animName:find("plasma") or animName:find("staffshot") or animName:find("staffstartup") then
-				triggerVoicelineEvent(character, bank, "PlasmaBeam", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "PlasmaBeam", { Cooldown = 2 })
 			elseif animName:find("protect") or animName:find("omniscience") then
-				triggerVoicelineEvent(character, bank, "Protect", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "Protect", { Cooldown = 2 })
 			elseif animName:find("sentry") then
-				triggerVoicelineEvent(character, bank, "Sentry", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "Sentry", { Cooldown = 2 })
 			elseif animName:find("dispenser") then
-				triggerVoicelineEvent(character, bank, "Dispenser", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "Dispenser", { Cooldown = 2 })
 			elseif animName:find("c00lgui") then
-				triggerVoicelineEvent(character, bank, "c00lgui", { Cooldown = 2 })
+				VL.triggerVoicelineEvent(character, bank, "c00lgui", { Cooldown = 2 })
 			end
 		end))
 	end
@@ -6103,9 +6104,9 @@ local function hookVoiceActedAndVoicelines(character, mergedCfg, prebuiltBank, o
 			local h = character:FindFirstChildOfClass("Humanoid")
 			if h and h.Health > 0 then
 				if h.Health <= (h.MaxHealth * 0.35) then
-					triggerVoicelineEvent(character, bank, "LowHPIdle", { Cooldown = 6 })
+					VL.triggerVoicelineEvent(character, bank, "LowHPIdle", { Cooldown = 6 })
 				else
-					triggerVoicelineEvent(character, bank, "Idle", { Cooldown = 8 })
+					VL.triggerVoicelineEvent(character, bank, "Idle", { Cooldown = 8 })
 				end
 			end
 		end
@@ -6137,7 +6138,7 @@ local function clearActiveHooks(fullRestore)
 	JD_VFX.Clear()
 	AZURE_GOLEM.Clear()
 	if State.ElliotScooter then State.ElliotScooter.Clear() end
-	destroyVoicelineEngine()
+	VL.destroyVoicelineEngine()
 	restoreOriginalAudio()
 	if fullRestore then
 		restoreRealCharacterVisibility()
@@ -10628,7 +10629,7 @@ function Cut.Config(skin)
 	return over
 end
 
-local function cutEnsureAnimator(rig)
+function Cut.cutEnsureAnimator(rig)
 	local host = rig:FindFirstChildOfClass("Humanoid") or rig:FindFirstChildOfClass("AnimationController")
 	if not host then
 		host = Instance.new("AnimationController")
@@ -10639,7 +10640,7 @@ local function cutEnsureAnimator(rig)
 	end
 end
 
-local function cutPrepRigParts(rig, rootName, neverAnchorName)
+function Cut.cutPrepRigParts(rig, rootName, neverAnchorName)
 	if typeof(rig) ~= "Instance" then return end
 	local root = (rootName and rig:FindFirstChild(rootName))
 		or rig:FindFirstChild("HumanoidRootPart")
@@ -10662,7 +10663,7 @@ local function cutPrepRigParts(rig, rootName, neverAnchorName)
 	end
 end
 
-local function cutPreloadAnims(cfg)
+function Cut.cutPreloadAnims(cfg)
 	if type(cfg) ~= "table" or type(cfg.Animations) ~= "table" then return end
 	local anims = {}
 	for _, key in ipairs(IO.ANIM_KEYS) do
@@ -10725,9 +10726,9 @@ function Cut.Prepare(skin)
 				return
 			end
 			pcall(function() clone.PrimaryPart = root end)
-			cutPrepRigParts(clone, root.Name)
-			cutEnsureAnimator(clone)
-			cutPreloadAnims(merged)
+			Cut.cutPrepRigParts(clone, root.Name)
+			Cut.cutEnsureAnimator(clone)
+			Cut.cutPreloadAnims(merged)
 			Cut.Templates[key] = { Rig = clone }
 		end)
 		Cut.Pending[key] = nil
@@ -10746,7 +10747,7 @@ function Cut.Template(skin, maxWait)
 	return Cut.Templates[key]
 end
 
-local function cutScheduleIntroCleanup(duration)
+function Cut.cutScheduleIntroCleanup(duration)
 	local waitTime = (type(duration) == "number" and duration > 0 and duration < 20) and (duration + 0.6) or 7.5
 	task.delay(waitTime, function()
 		pcall(function() LocalPlayer:SetAttribute("FOVMultipliersDisabled", nil) end)
@@ -10770,7 +10771,7 @@ function Cut.MakeBehaviorProxy(info, skin, proxy)
 	local introSelf = (type(skinBeh) == "table" and skinBeh.OnIntroduction == introFn) and skinBeh or origBeh
 	if introFn then
 		behProxy.OnIntroduction = function(_, _, actorRig, duration, ...)
-			cutScheduleIntroCleanup(duration)
+			Cut.cutScheduleIntroCleanup(duration)
 			local ok, err = pcall(introFn, introSelf, proxy, actorRig, duration, ...)
 			if not ok then
 				Cut.Note("OnIntroduction", err)
@@ -10855,7 +10856,7 @@ function Cut.MakeProxy(info, skin, wantRig)
 	return proxy, rigCopy
 end
 
-local function cutFindInfoArg(args)
+function Cut.cutFindInfoArg(args)
 	for i = 1, math.min(args.n, 2) do
 		local a = args[i]
 		if type(a) == "table" and a ~= ActorsMod and Cut.IsLocalInfo(a) then
@@ -10865,7 +10866,7 @@ local function cutFindInfoArg(args)
 	return nil, nil
 end
 
-local function cutOriginal(name, owner)
+function Cut.cutOriginal(name, owner)
 	local env = (type(getgenv) == "function" and getgenv()) or _G
 	env.__SCCutOrig = env.__SCCutOrig or {}
 	local saved = env.__SCCutOrig[name]
@@ -10878,7 +10879,7 @@ local function cutOriginal(name, owner)
 	return orig
 end
 
-local function cutClearMiscRigs()
+function Cut.cutClearMiscRigs()
 	local misc = workspace:FindFirstChild("Misc")
 	if not misc then return end
 	for _, n in ipairs({ LocalPlayer.Name .. "ActorRig", LocalPlayer.Name .. "CameraRig" }) do
@@ -10887,7 +10888,7 @@ local function cutClearMiscRigs()
 	end
 end
 
-local function cutFindBackgroundTemplate(skin, sceneKind)
+function Cut.cutFindBackgroundTemplate(skin, sceneKind)
 	if not skin then return nil end
 	local kindRoot = resolvePath(ReplicatedStorage, { "Assets", "Instances", "KillerBackgrounds", sceneKind })
 	if not kindRoot then return nil end
@@ -10914,7 +10915,7 @@ end
 Cut.SceneData = nil
 DATA_CACHE.OnUpdated.cutscenes = function() Cut.SceneData = nil end
 
-local function cutLoadEmbeddedScenes()
+function Cut.cutLoadEmbeddedScenes()
 	if Cut.SceneData then return Cut.SceneData end
 	local decoded = DATA_CACHE.Load("cutscenes")
 	if type(decoded) == "table" then
@@ -10924,7 +10925,7 @@ local function cutLoadEmbeddedScenes()
 	return {}
 end
 
-local function cutLoadDiskScene(skin)
+function Cut.cutLoadDiskScene(skin)
 	if not skin or type(isfile) ~= "function" or type(readfile) ~= "function" then return nil end
 	local charClean = tostring(skin.SourceCharName or skin.CharName or ""):gsub("[^%w_%-]", "")
 	local idClean = tostring(skin.Id or ""):gsub("[^%w_%-]", "")
@@ -10947,7 +10948,7 @@ local function cutLoadDiskScene(skin)
 	return nil
 end
 
-local function cutBuildScene(nodes)
+function Cut.cutBuildScene(nodes)
 	if type(nodes) ~= "table" or #nodes == 0 then return nil end
 	local created = {}
 	local pendingLinks = {}
@@ -10987,12 +10988,12 @@ local function cutBuildScene(nodes)
 			end
 			inst.Name = nd.n
 			if not useMeshPart and nd.sh then
-				pcall(function() inst.Shape = jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end)
+				pcall(function() inst.Shape = JD_VFX.jdEnum(Enum.PartType, nd.sh, Enum.PartType.Block) end)
 			end
-			if nd.sz then pcall(function() inst.Size = jdVec3(nd.sz) end) end
-			if nd.cf then pcall(function() inst.CFrame = jdCFrame(nd.cf) end) end
-			if nd.col then pcall(function() inst.Color = jdColor3(nd.col) end) end
-			if nd.mat then pcall(function() inst.Material = jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end) end
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdVec3(nd.sz) end) end
+			if nd.cf then pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColor3(nd.col) end) end
+			if nd.mat then pcall(function() inst.Material = JD_VFX.jdEnum(Enum.Material, nd.mat, Enum.Material.Plastic) end) end
 			if nd.mv then pcall(function() inst.MaterialVariant = nd.mv end) end
 			if nd.tr ~= nil then inst.Transparency = nd.tr end
 			if nd.rf ~= nil then inst.Reflectance = nd.rf end
@@ -11004,13 +11005,13 @@ local function cutBuildScene(nodes)
 		elseif cls == "Attachment" then
 			inst = Instance.new("Attachment")
 			inst.Name = nd.n
-			if nd.cf then pcall(function() inst.CFrame = jdCFrame(nd.cf) end) end
+			if nd.cf then pcall(function() inst.CFrame = JD_VFX.jdCFrame(nd.cf) end) end
 		elseif cls == "Decal" or cls == "Texture" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.fc then pcall(function() inst.Face = jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end) end
-			if nd.col then inst.Color3 = jdColor3(nd.col) end
+			if nd.fc then pcall(function() inst.Face = JD_VFX.jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end) end
+			if nd.col then inst.Color3 = JD_VFX.jdColor3(nd.col) end
 			if nd.tr ~= nil then inst.Transparency = nd.tr end
 			if cls == "Texture" then
 				if nd.su then inst.StudsPerTileU = nd.su end
@@ -11019,11 +11020,11 @@ local function cutBuildScene(nodes)
 		elseif cls == "SpecialMesh" then
 			inst = Instance.new("SpecialMesh")
 			inst.Name = nd.n
-			if nd.mt then pcall(function() inst.MeshType = jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end) end
+			if nd.mt then pcall(function() inst.MeshType = JD_VFX.jdEnum(Enum.MeshType, nd.mt, Enum.MeshType.FileMesh) end) end
 			if nd.mid then pcall(function() inst.MeshId = nd.mid end) end
 			if nd.tid then pcall(function() inst.TextureId = nd.tid end) end
-			if nd.sc then pcall(function() inst.Scale = jdVec3(nd.sc) end) end
-			if nd.off then pcall(function() inst.Offset = jdVec3(nd.off) end) end
+			if nd.sc then pcall(function() inst.Scale = JD_VFX.jdVec3(nd.sc) end) end
+			if nd.off then pcall(function() inst.Offset = JD_VFX.jdVec3(nd.off) end) end
 		elseif cls == "SurfaceAppearance" then
 			local okSa, sa = pcall(Instance.new, "SurfaceAppearance")
 			if okSa and sa then
@@ -11033,37 +11034,37 @@ local function cutBuildScene(nodes)
 				if nd.mm then pcall(function() sa.MetalnessMap = nd.mm end) end
 				if nd.nm then pcall(function() sa.NormalMap = nd.nm end) end
 				if nd.rm then pcall(function() sa.RoughnessMap = nd.rm end) end
-				if nd.am then pcall(function() sa.AlphaMode = jdEnum(Enum.AlphaMode, nd.am, Enum.AlphaMode.Overlay) end) end
+				if nd.am then pcall(function() sa.AlphaMode = JD_VFX.jdEnum(Enum.AlphaMode, nd.am, Enum.AlphaMode.Overlay) end) end
 			end
 		elseif cls == "ParticleEmitter" then
 			inst = Instance.new("ParticleEmitter")
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.sz then pcall(function() inst.Size = jdNumSeq(nd.sz, false) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.sz then pcall(function() inst.Size = JD_VFX.jdNumSeq(nd.sz, false) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if nd.rt ~= nil then pcall(function() inst.Rate = nd.rt end) end
-			if nd.lt then pcall(function() inst.Lifetime = jdNumRange(nd.lt) end) end
-			if nd.sp then pcall(function() inst.Speed = jdNumRange(nd.sp) end) end
-			if nd.rs then pcall(function() inst.RotSpeed = jdNumRange(nd.rs) end) end
-			if nd.ro then pcall(function() inst.Rotation = jdNumRange(nd.ro) end) end
-			if nd.sa then pcall(function() inst.SpreadAngle = jdVec2(nd.sa) end) end
-			if nd.ac then pcall(function() inst.Acceleration = jdVec3(nd.ac) end) end
+			if nd.lt then pcall(function() inst.Lifetime = JD_VFX.jdNumRange(nd.lt) end) end
+			if nd.sp then pcall(function() inst.Speed = JD_VFX.jdNumRange(nd.sp) end) end
+			if nd.rs then pcall(function() inst.RotSpeed = JD_VFX.jdNumRange(nd.rs) end) end
+			if nd.ro then pcall(function() inst.Rotation = JD_VFX.jdNumRange(nd.ro) end) end
+			if nd.sa then pcall(function() inst.SpreadAngle = JD_VFX.jdVec2(nd.sa) end) end
+			if nd.ac then pcall(function() inst.Acceleration = JD_VFX.jdVec3(nd.ac) end) end
 			if nd.dg ~= nil then pcall(function() inst.Drag = nd.dg end) end
 			if nd.le ~= nil then pcall(function() inst.LightEmission = nd.le end) end
 			if nd.li ~= nil then pcall(function() inst.LightInfluence = nd.li end) end
 			if nd.zo ~= nil then pcall(function() inst.ZOffset = nd.zo end) end
 			if nd.lp ~= nil then pcall(function() inst.LockedToPart = (nd.lp == true) end) end
-			if nd.ori then pcall(function() inst.Orientation = jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
-			if nd.ed then pcall(function() inst.EmissionDirection = jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
-			if nd.sq then pcall(function() inst.Squash = jdNumSeq(nd.sq, true) end) end
+			if nd.ori then pcall(function() inst.Orientation = JD_VFX.jdEnum(Enum.ParticleOrientation, nd.ori, Enum.ParticleOrientation.FacingCamera) end) end
+			if nd.ed then pcall(function() inst.EmissionDirection = JD_VFX.jdEnum(Enum.NormalId, nd.ed, Enum.NormalId.Top) end) end
+			if nd.sq then pcall(function() inst.Squash = JD_VFX.jdNumSeq(nd.sq, true) end) end
 			inst.Enabled = (nd.en ~= false)
 		elseif cls == "Beam" or cls == "Trail" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
 			if nd.tx then pcall(function() inst.Texture = nd.tx end) end
-			if nd.col then pcall(function() inst.Color = jdColSeq(nd.col) end) end
-			if nd.tr then pcall(function() inst.Transparency = jdNumSeq(nd.tr, false) end) end
+			if nd.col then pcall(function() inst.Color = JD_VFX.jdColSeq(nd.col) end) end
+			if nd.tr then pcall(function() inst.Transparency = JD_VFX.jdNumSeq(nd.tr, false) end) end
 			if nd.le ~= nil then pcall(function() inst.LightEmission = nd.le end) end
 			if cls == "Beam" then
 				if nd.w0 then inst.Width0 = nd.w0 end
@@ -11078,20 +11079,20 @@ local function cutBuildScene(nodes)
 		elseif cls == "PointLight" or cls == "SpotLight" or cls == "SurfaceLight" then
 			inst = Instance.new(cls)
 			inst.Name = nd.n
-			if nd.col then inst.Color = jdColor3(nd.col) end
+			if nd.col then inst.Color = JD_VFX.jdColor3(nd.col) end
 			if nd.br ~= nil then inst.Brightness = nd.br end
 			if nd.rg ~= nil then inst.Range = nd.rg end
 			if cls ~= "PointLight" then
 				if nd.ang ~= nil then inst.Angle = nd.ang end
-				if nd.fc then pcall(function() inst.Face = jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end) end
+				if nd.fc then pcall(function() inst.Face = JD_VFX.jdEnum(Enum.NormalId, nd.fc, Enum.NormalId.Front) end) end
 			end
 			inst.Enabled = (nd.en ~= false)
 		elseif cls == "Highlight" then
 			inst = Instance.new("Highlight")
 			inst.Name = nd.n
-			if nd.fc then inst.FillColor = jdColor3(nd.fc) end
+			if nd.fc then inst.FillColor = JD_VFX.jdColor3(nd.fc) end
 			if nd.ft ~= nil then inst.FillTransparency = nd.ft end
-			if nd.oc then inst.OutlineColor = jdColor3(nd.oc) end
+			if nd.oc then inst.OutlineColor = JD_VFX.jdColor3(nd.oc) end
 			if nd.ot ~= nil then inst.OutlineTransparency = nd.ot end
 			inst.Enabled = (nd.en ~= false)
 		elseif cls == "Sky" then
@@ -11108,8 +11109,8 @@ local function cutBuildScene(nodes)
 			inst.Name = nd.n
 			if nd.dn ~= nil then inst.Density = nd.dn end
 			if nd.off ~= nil then inst.Offset = nd.off end
-			if nd.col then inst.Color = jdColor3(nd.col) end
-			if nd.dc then inst.Decay = jdColor3(nd.dc) end
+			if nd.col then inst.Color = JD_VFX.jdColor3(nd.col) end
+			if nd.dc then inst.Decay = JD_VFX.jdColor3(nd.dc) end
 			if nd.gl ~= nil then inst.Glare = nd.gl end
 			if nd.hz ~= nil then inst.Haze = nd.hz end
 		elseif cls == "ColorCorrectionEffect" then
@@ -11118,7 +11119,7 @@ local function cutBuildScene(nodes)
 			if nd.br ~= nil then inst.Brightness = nd.br end
 			if nd.ct ~= nil then inst.Contrast = nd.ct end
 			if nd.st ~= nil then inst.Saturation = nd.st end
-			if nd.tc then inst.TintColor = jdColor3(nd.tc) end
+			if nd.tc then inst.TintColor = JD_VFX.jdColor3(nd.tc) end
 			inst.Enabled = (nd.en ~= false)
 		elseif cls == "BloomEffect" then
 			inst = Instance.new("BloomEffect")
@@ -11180,13 +11181,13 @@ function Cut.SpawnBackground(skin, cutType)
 	if not skin then return false end
 	local ctLow = tostring(cutType or "Intro"):lower()
 	local sceneKind = (ctLow:find("victory", 1, true) or ctLow:find("outro", 1, true)) and "Outro" or "Intro"
-	local template = cutFindBackgroundTemplate(skin, sceneKind)
+	local template = Cut.cutFindBackgroundTemplate(skin, sceneKind)
 	local sceneNodes = nil
 	if not template then
-		sceneNodes = cutLoadDiskScene(skin)
+		sceneNodes = Cut.cutLoadDiskScene(skin)
 		if not sceneNodes then
 			local idLow = tostring(skin.IdLower or skin.Id or ""):lower()
-			local embedded = cutLoadEmbeddedScenes()
+			local embedded = Cut.cutLoadEmbeddedScenes()
 			sceneNodes = embedded[idLow]
 		end
 	end
@@ -11219,7 +11220,7 @@ function Cut.SpawnBackground(skin, cutType)
 			needsPivot = true
 		end
 	elseif sceneNodes then
-		local okBuild, built = pcall(cutBuildScene, sceneNodes)
+		local okBuild, built = pcall(Cut.cutBuildScene, sceneNodes)
 		if okBuild and built then
 			bg = built
 		end
@@ -11283,7 +11284,7 @@ end
 function Cut.HookActors()
 	if not ActorsMod then return end
 
-	local origApply = cutOriginal("ApplySkinDataToActorInfo", ActorsMod)
+	local origApply = Cut.cutOriginal("ApplySkinDataToActorInfo", ActorsMod)
 	if origApply then
 		Cut.Count.ApplySkinDataToActorInfo = 0
 		ActorsMod.ApplySkinDataToActorInfo = function(self, info, ...)
@@ -11304,12 +11305,12 @@ function Cut.HookActors()
 		Cut.Hooked.ApplySkinDataToActorInfo = true
 	end
 
-	local origCreate = cutOriginal("CreateCutsceneActor", ActorsMod)
+	local origCreate = Cut.cutOriginal("CreateCutsceneActor", ActorsMod)
 	if origCreate then
 		Cut.Count.CreateCutsceneActor = 0
 		ActorsMod.CreateCutsceneActor = function(...)
 			local args = table.pack(...)
-			local idx, info = cutFindInfoArg(args)
+			local idx, info = Cut.cutFindInfoArg(args)
 			local skin = idx and Cut.SkinForActor(info.ActorName) or nil
 			if not skin then return origCreate(...) end
 			Cut.LocalRig = info.Rig
@@ -11332,8 +11333,8 @@ function Cut.HookActors()
 					pcall(applyMergedConfigInPlace, info.Config, proxy.Config)
 				end
 				if typeof(actorRig) == "Instance" then
-					cutPrepRigParts(actorRig, "HumanoidRootPart")
-					cutEnsureAnimator(actorRig)
+					Cut.cutPrepRigParts(actorRig, "HumanoidRootPart")
+					Cut.cutEnsureAnimator(actorRig)
 					local aHum = actorRig:FindFirstChildOfClass("Humanoid")
 					if aHum then
 						pcall(function()
@@ -11397,7 +11398,7 @@ function Cut.HookActors()
 							local node = isOutro and (vlRoot.Victory or vlRoot.Outro) or (vlRoot.Introduction or vlRoot.Intro)
 							if node and node ~= false then
 								local lines = {}
-								collectLinesFromNode(node, lines, 1.15, {})
+								VL.collectLinesFromNode(node, lines, 1.15, {})
 								if #lines > 0 then
 									local pick = lines[math.random(1, #lines)]
 									if pick and pick.id then
@@ -11432,18 +11433,18 @@ function Cut.HookActors()
 				return table.unpack(res, 2, res.n)
 			end
 			Cut.Note("CreateCutsceneActor", res[2])
-			cutClearMiscRigs()
+			Cut.cutClearMiscRigs()
 			return origCreate(...)
 		end
 		Cut.Hooked.CreateCutsceneActor = true
 	end
 
-	local origVideo = cutOriginal("GetCutsceneVideo", ActorsMod)
+	local origVideo = Cut.cutOriginal("GetCutsceneVideo", ActorsMod)
 	if origVideo then
 		Cut.Count.GetCutsceneVideo = 0
 		ActorsMod.GetCutsceneVideo = function(...)
 			local args = table.pack(...)
-			local idx, info = cutFindInfoArg(args)
+			local idx, info = Cut.cutFindInfoArg(args)
 			local skin = idx and Cut.SkinForActor(info.ActorName) or nil
 			if not skin then return origVideo(...) end
 			Cut.LocalRig = info.Rig
@@ -11469,7 +11470,7 @@ end
 function Cut.HookMaps()
 	local MapsMod = safeRequire({ "Modules", "Gameplay", "Maps" })
 	if not MapsMod then return end
-	local orig = cutOriginal("GenerateKillerScene", MapsMod)
+	local orig = Cut.cutOriginal("GenerateKillerScene", MapsMod)
 	if not orig then return end
 	Cut.Count.GenerateKillerScene = 0
 	MapsMod.GenerateKillerScene = function(...)
@@ -11905,7 +11906,7 @@ local function applySkinToCharacter(character, skinData)
 
 	startConfigGuard(character, newMergedCfg, skinData)
 
-	local vlBank = buildVoicelineBank(newMergedCfg)
+	local vlBank = VL.buildVoicelineBank(newMergedCfg)
 	local foreignAudioIds = {}
 	if customBlockedTRIds then
 		for id in pairs(customBlockedTRIds) do
@@ -11949,7 +11950,7 @@ local function applySkinToCharacter(character, skinData)
 	if State.ElliotScooter then State.ElliotScooter.Hook(character, skinData, origMergedCfg, newMergedCfg, origAnimIdToKey, sourceRig) end
 	CUSTOM_AUDIO.HookSFX(character, skinData, origAnimIdToKey, origSoundFlat, soundMap, soundNameMap, newSoundFlat, newVols)
 	hookAndPurgeSounds(character, soundMap, soundNameMap, origSoundFlat, newSoundFlat, newVols, foreignAudioIds)
-	hookVoiceActedAndVoicelines(character, newMergedCfg, vlBank, origAnimIdToKey, origSoundFlat)
+	VL.hookVoiceActedAndVoicelines(character, newMergedCfg, vlBank, origAnimIdToKey, origSoundFlat)
 
 	return true, okRig and "Applied" or "Applied (audio and theme only)"
 end
@@ -13703,18 +13704,18 @@ local GOLDEN_LMS = {
 	Started = false,
 }
 
-local function normKey(s)
+function GOLDEN_LMS.normKey(s)
 	if type(s) ~= "string" then return "" end
 	return canonicalCharName(s):gsub("[%s_%-]", "")
 end
 
-local function normalizeTrackTitle(s)
+function GOLDEN_LMS.normalizeTrackTitle(s)
 	if type(s) ~= "string" then return "" end
 	return s:gsub("<[^>]+>", ""):lower():gsub("[^%w%s]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
 end
 
 function GOLDEN_LMS.IsExcludedTitle(text)
-	local norm = normalizeTrackTitle(text)
+	local norm = GOLDEN_LMS.normalizeTrackTitle(text)
 	if norm == "" then return false end
 	for _, pat in ipairs(GOLDEN_LMS.ExcludedTracks) do
 		if norm:find(pat, 1, true) ~= nil then
@@ -13727,7 +13728,7 @@ end
 function GOLDEN_LMS.GetCharKeys(char)
 	local keys = {}
 	local function add(v)
-		local k = normKey(v)
+		local k = GOLDEN_LMS.normKey(v)
 		if k ~= "" then keys[k] = true end
 	end
 	if char then
@@ -13756,8 +13757,8 @@ function GOLDEN_LMS.IsLoreSpecialMatchup(char)
 	if not killersFolder then return false end
 	for _, k in ipairs(killersFolder:GetChildren()) do
 		if k:IsA("Model") then
-			local kn1 = normKey(getCharacterActorName(k) or "")
-			local kn2 = normKey(k.Name)
+			local kn1 = GOLDEN_LMS.normKey(getCharacterActorName(k) or "")
+			local kn2 = GOLDEN_LMS.normKey(k.Name)
 			if kn1 == "1x1x1x1" or kn2 == "1x1x1x1" then
 				return true
 			end
@@ -13787,9 +13788,9 @@ function GOLDEN_LMS.IsUsingGoldenSkinInMatch(char)
 
 	for eqCharName, eqSkin in pairs(State.EquippedByChar) do
 		if eqSkin and eqSkin.Category == "Survivors" then
-			local k1 = normKey(eqCharName)
-			local k2 = normKey(eqSkin.CharName)
-			local k3 = normKey(eqSkin.SourceCharName)
+			local k1 = GOLDEN_LMS.normKey(eqCharName)
+			local k2 = GOLDEN_LMS.normKey(eqSkin.CharName)
+			local k3 = GOLDEN_LMS.normKey(eqSkin.SourceCharName)
 			if isSameCharacter(char, eqCharName) or charKeys[k1] or charKeys[k2] or charKeys[k3] then
 				local idLow = (eqSkin.IdLower or tostring(eqSkin.Id or "")):lower()
 				local nameLow = (eqSkin.NameLower or tostring(eqSkin.Name or "")):lower()
@@ -13861,7 +13862,7 @@ function GOLDEN_LMS.GetAudioContainers()
 	return list
 end
 
-local function isMusicHudLabel(lbl)
+function GOLDEN_LMS.isMusicHudLabel(lbl)
 	if not lbl or not lbl:IsA("TextLabel") then return false end
 	if State.ScreenGui and lbl:IsDescendantOf(State.ScreenGui) then return false end
 	local cur = lbl
@@ -13881,7 +13882,7 @@ local function isMusicHudLabel(lbl)
 end
 
 function GOLDEN_LMS.WatchMusicLabel(lbl)
-	if not isMusicHudLabel(lbl) or GOLDEN_LMS.MusicLabels[lbl] then return end
+	if not GOLDEN_LMS.isMusicHudLabel(lbl) or GOLDEN_LMS.MusicLabels[lbl] then return end
 	GOLDEN_LMS.MusicLabels[lbl] = true
 	lbl:GetPropertyChangedSignal("Text"):Connect(function()
 		if GOLDEN_LMS.Active and lbl.Visible and GOLDEN_LMS.IsExcludedTitle(lbl.Text) then
@@ -14101,25 +14102,26 @@ GOLDEN_LMS.Init()
 end
 
 -- === Mode Selector (Full Mode vs Lite Mode) ===
-local LUCIDE_ICON_URLS = {
+local Lucide = {}
+Lucide.URLS = {
 	"https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua",
 	"https://raw.githubusercontent.com/dawid-scripts/Fluent/master/src/Icons.lua",
 }
-local LucidePacksCache = nil
-local LucideLoading = false
+Lucide.PacksCache = nil
+Lucide.Loading = false
 
-local function getLucidePacks()
-	if LucidePacksCache then return LucidePacksCache end
-	if LucideLoading then
+function Lucide.getLucidePacks()
+	if Lucide.PacksCache then return Lucide.PacksCache end
+	if Lucide.Loading then
 		local deadline = os.clock() + 4
-		while LucideLoading and os.clock() < deadline do
+		while Lucide.Loading and os.clock() < deadline do
 			task.wait(0.05)
 		end
-		return LucidePacksCache or {}
+		return Lucide.PacksCache or {}
 	end
-	LucideLoading = true
+	Lucide.Loading = true
 	local packs = {}
-	for _, url in ipairs(LUCIDE_ICON_URLS) do
+	for _, url in ipairs(Lucide.URLS) do
 		local ok, data = pcall(function()
 			if type(game.HttpGet) == "function" then
 				return loadstring(game:HttpGet(url))()
@@ -14131,15 +14133,15 @@ local function getLucidePacks()
 			break
 		end
 	end
-	LucidePacksCache = packs
-	LucideLoading = false
+	Lucide.PacksCache = packs
+	Lucide.Loading = false
 	return packs
 end
 
-local function resolveLucideIconAsset(iconName)
+function Lucide.resolveLucideIconAsset(iconName)
 	if type(iconName) ~= "string" or iconName == "" then return nil end
 	local low = iconName:lower()
-	for _, data in ipairs(getLucidePacks()) do
+	for _, data in ipairs(Lucide.getLucidePacks()) do
 		local icons = type(data.Icons) == "table" and data.Icons or data
 		local entry = icons[low] or icons[iconName] or icons["lucide-" .. low] or icons["lucide-" .. iconName]
 		if type(entry) == "string" and entry ~= "" then
@@ -14350,7 +14352,7 @@ local function chooseExecutionMode()
 		}, iconBox)
 
 		task.spawn(function()
-			local resolved = resolveLucideIconAsset(iconName)
+			local resolved = Lucide.resolveLucideIconAsset(iconName)
 			if resolved and iconImg and iconImg.Parent then
 				iconImg.Image = resolved.Image
 				if resolved.ImageRectOffset then
@@ -15556,7 +15558,7 @@ local function makeTopBtn(text, w, active, order, tabName, iconName)
 
 	if type(iconName) == "string" and iconName ~= "" then
 		task.spawn(function()
-			local resolved = resolveLucideIconAsset(iconName)
+			local resolved = Lucide.resolveLucideIconAsset(iconName)
 			if resolved and iconImg and iconImg.Parent then
 				iconImg.Image = resolved.Image
 				if resolved.ImageRectOffset then
